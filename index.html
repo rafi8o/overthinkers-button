@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="চাপ নিস না ভাই">
+  <meta name="description" content="চাপ নিস না ভাই—একটা বাটন, ছয় ধাপের মানসিক টানাপোড়েন, আর আত্মনিয়ন্ত্রণের হাস্যকর পরীক্ষা।">
+  <title>চাপ নিস না ভাই</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-loading">
+  <div class="boot-loader" id="bootLoader" role="status" aria-live="polite" aria-label="খেলা প্রস্তুত হচ্ছে">
+    <div class="boot-card">
+      <div class="boot-face" aria-hidden="true"><i></i><i></i><b></b></div>
+      <span class="boot-kicker">চাপ-বিরোধী সিস্টেম চালু হচ্ছে</span>
+      <h2>ভাই, একটু দাঁড়া…</h2>
+      <p id="loadingText">আত্মনিয়ন্ত্রণ খোঁজা হচ্ছে…</p>
+      <div class="boot-track" aria-hidden="true"><i id="loadingBar"></i></div>
+      <div class="boot-meta"><span>অতি জরুরি লোডিং</span><b id="loadingPercent">০%</b></div>
+      <small>বাটন এখনো তৈরি হয়নি—তবু চাপার চেষ্টা করিস না।</small>
+    </div>
+  </div>
+
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#খেলার-মাঠ" aria-label="চাপ নিস না ভাই—শুরুতে যান">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span>
+      </span>
+      <span>
+        <strong>চাপ নিস না ভাই</strong>
+        <small>চাপ-বিরোধী গবেষণাগার</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <span class="live-pill"><i aria-hidden="true"></i> পরীক্ষা চলছে</span>
+      <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false" aria-label="ফোন ঝাঁকানো মোড চালু করুন">
+        <span class="motion-icon" aria-hidden="true">〰</span>
+        <span id="motionText">ঝাঁকুনি বন্ধ</span>
+      </button>
+      <button class="haptic-toggle" id="hapticToggle" type="button" aria-pressed="true" aria-label="কম্পন বন্ধ করুন">
+        <span class="haptic-icon" aria-hidden="true">◉</span>
+        <span id="hapticText">কম্পন চালু</span>
+      </button>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="শব্দ বন্ধ করুন">
+        <span class="sound-icon" aria-hidden="true">♪</span>
+        <span id="soundText">শব্দ চালু</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="খেলার-মাঠ">
+    <section class="hero-copy" aria-labelledby="gameTitle">
+      <div class="eyebrow"><span>ভাই পর্যায়ের গোপন পরীক্ষা</span><span class="eyebrow-line"></span></div>
+      <h1 id="gameTitle">চাপ নিস না ভাই।<br><em>হাতটা</em> সামলা!</h1>
+      <p id="introCopy">কাজ খুব সহজ—একদম চাপ নিস না।<br>মানে… বলেই কি চাপ বাড়িয়ে দিলাম?</p>
+    </section>
+
+    <section class="game-shell" aria-label="চাপ নিস না ভাই ইন্টার‌্যাক্টিভ খেলা">
+      <div class="dashboard-row">
+        <div class="chapter-card" id="chapterCard">
+          <div class="chapter-number" id="chapterNumber">০১</div>
+          <div>
+            <span>বর্তমান অধ্যায়</span>
+            <strong id="chapterName">উল্টো মনস্তত্ত্ব</strong>
+          </div>
+        </div>
+
+        <div class="mini-stats" aria-label="খেলার লাইভ হিসাব">
+          <div><span id="clickCount">০</span><small>চাপ</small></div>
+          <div><span id="missCount">০</span><small>মিস</small></div>
+          <div><span id="thinkCount">০</span><small>দীর্ঘশ্বাস</small></div>
+        </div>
+      </div>
+
+      <div class="playfield" id="playfield">
+        <div class="field-grid" aria-hidden="true"></div>
+        <span class="corner-label corner-top">আত্মনিয়ন্ত্রণ অঞ্চল</span>
+        <span class="corner-label corner-bottom">চোখ রাখা হচ্ছে*</span>
+        <span class="tiny-disclaimer">*আসলে হচ্ছে না, এত ভয় কেন?</span>
+
+        <div class="speech-zone" id="speechZone" aria-live="polite" aria-atomic="true">
+          <div class="speech-bubble" id="speechBubble">
+            ভাই, গোল জিনিস দেখলেই চাপতে হয় নাকি?
+          </div>
+        </div>
+
+        <div class="scanner" id="scanner" aria-hidden="true">
+          <div class="scanner-head"><span>অতি বৈজ্ঞানিক স্ক্যান</span><b id="scanPercent">০%</b></div>
+          <div class="scanner-track"><i id="scanBar"></i></div>
+          <p id="scanText">আপনার ধৈর্যশক্তি মাইক্রোস্কোপ দিয়ে খোঁজা হচ্ছে…</p>
+        </div>
+
+        <div class="decoy-layer" id="decoyLayer" aria-hidden="true"></div>
+        <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+        <div class="ghost-button" id="ghostButton" aria-hidden="true">
+          <span aria-hidden="true">👻</span><small>গতবারের আঙুল</small>
+        </div>
+
+        <div class="button-home" id="buttonHome">
+          <button class="overthink-button" id="mainButton" type="button" aria-label="চাপ নিস না ভাই">
+            <span class="button-shine" aria-hidden="true"></span>
+            <span class="button-face" aria-hidden="true">
+              <span class="brow brow-left"></span>
+              <span class="brow brow-right"></span>
+              <span class="eye eye-left"><i></i></span>
+              <span class="eye eye-right"><i></i></span>
+              <span class="mouth"></span>
+              <span class="sweat">💧</span>
+            </span>
+            <span class="button-label" id="buttonLabel">চাপ নিস না ভাই</span>
+          </button>
+          <div class="button-shadow" aria-hidden="true"></div>
+        </div>
+
+        <div class="pointer-nudge" id="pointerNudge" aria-hidden="true">
+          <span>↖</span> আঙুলটা ওখানেই রাখুন
+        </div>
+
+        <button class="undo-bait" id="undoBait" type="button" aria-label="সব ক্লিক ফেরত নেওয়ার ভুয়া বাটন">
+          <span aria-hidden="true">↶</span>
+          <span><strong id="undoTitle">সব ক্লিক ফেরত নিন</strong><small id="undoHint">১০০% ভুয়া সুবিধা</small></span>
+        </button>
+
+        <div class="finger-alibi" id="fingerAlibi" aria-live="polite">
+          <span class="alibi-hand" aria-hidden="true">☝</span>
+          <div>
+            <small>আঙুলের লাইভ অজুহাত</small>
+            <strong id="alibiText">আমি নির্দোষ। এখনো।</strong>
+          </div>
+        </div>
+
+        <div class="heckler" id="heckler" aria-hidden="true">
+          <span class="heckler-icon" id="hecklerIcon" aria-hidden="true">⚖</span>
+          <div><small id="hecklerName">বাটনের উকিল</small><strong id="hecklerText">আমার মক্কেল একটু বেশিই নাটক করে।</strong></div>
+        </div>
+      </div>
+
+      <div class="mood-card" id="moodCard">
+        <div class="mood-copy">
+          <span>বাটনের মেজাজ</span>
+          <strong id="moodLabel">শান্ত 😊</strong>
+        </div>
+        <div class="mood-track" aria-hidden="true">
+          <i class="active"></i><i></i><i></i><i></i>
+        </div>
+        <div class="mood-scale" aria-hidden="true"><span>শান্ত</span><span>পুরো পাগল</span></div>
+      </div>
+
+      <div class="conscience-card" id="conscienceCard" data-status="online" aria-live="polite">
+        <span class="conscience-avatar" aria-hidden="true">বি</span>
+        <div>
+          <small>বিবেকের অনলাইন স্ট্যাটাস</small>
+          <strong id="conscienceText">অনলাইনে আছে—উত্তর দিচ্ছে না</strong>
+        </div>
+        <span class="conscience-state" id="conscienceState"><i></i> অনলাইন</span>
+      </div>
+
+      <section class="smart-hub" aria-label="স্মার্ট গেম সুবিধা">
+        <article class="daily-challenge" id="dailyChallenge">
+          <span class="daily-icon" id="dailyIcon" aria-hidden="true">☀</span>
+          <div>
+            <small>আজকের গোপন চ্যালেঞ্জ</small>
+            <strong id="dailyTitle">চ্যালেঞ্জ তৈরি হচ্ছে…</strong>
+            <p id="dailyText">বিবেক এখনো নিয়ম লিখে শেষ করেনি।</p>
+            <div class="daily-progress-track" aria-hidden="true"><i id="dailyProgressBar"></i></div>
+          </div>
+          <em id="dailyProgress">০/১</em>
+        </article>
+        <div class="smart-tool-grid">
+          <button id="cabinetButton" type="button"><span aria-hidden="true">🏆</span><span>অর্জনের আলমারি<small><b id="achievementCount">০</b>টি আনলক</small></span></button>
+          <button id="friendChallengeButton" type="button"><span aria-hidden="true">🪤</span><span>বন্ধুকে ফাঁদ দিন<small id="challengeCode">কোড তৈরি হচ্ছে</small></span></button>
+          <button id="calmModeButton" type="button" aria-pressed="false"><span aria-hidden="true">🌿</span><span>শান্ত মোড<small id="calmModeText">অ্যানিমেশন স্বাভাবিক</small></span></button>
+          <button class="install-button" id="installButton" type="button" hidden><span aria-hidden="true">⬇</span><span>ফোনে অ্যাপ বানান<small>অফলাইনেও চলবে</small></span></button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="fake-alert" id="fakeAlert" role="status" aria-live="assertive">
+    <span class="alert-icon" id="alertIcon">!</span>
+    <div><small id="alertKicker">সতর্কতা</small><strong id="alertText">বাটনটির আত্মসম্মানে আঘাত লেগেছে!</strong></div>
+    <button id="alertClose" type="button" aria-label="সতর্কতা বন্ধ করুন">×</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">ওখানে কিছুই ছিল না। তবু চাপ দিলেন। বাহ।</div>
+
+  <section class="motion-invite" id="motionInvite" aria-hidden="true" aria-labelledby="motionInviteTitle">
+    <div class="motion-phone" aria-hidden="true"><span>☻</span><i></i><i></i></div>
+    <div class="motion-invite-copy">
+      <small>নতুন হাসির অস্ত্র পাওয়া গেছে</small>
+      <h2 id="motionInviteTitle">ফোন ঝাঁকিয়ে বাটনকে ভয় দেখাবি?</h2>
+      <p>আলতো ঝাঁকালেই বাটন নড়বে, মাথা ঘুরবে আর তোকে বাংলা ভাষায় অভিযোগ করবে।</p>
+      <div>
+        <button class="enable-motion" id="enableMotion" type="button">হ্যাঁ, ঝাঁকুনি চালু কর</button>
+        <button class="dismiss-motion" id="dismissMotion" type="button">এখন না, ভাই</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="achievement" id="achievement" role="status" aria-live="polite">
+    <span class="achievement-icon" id="achievementIcon" aria-hidden="true">🏅</span>
+    <div><small>আজব অর্জন আনলক</small><strong id="achievementTitle">প্রতিশ্রুতি ভঙ্গ—ব্রোঞ্জ</strong><p id="achievementText">“চাপ দেব না” কথাটি তিন ক্লিক টিকেছে।</p></div>
+  </div>
+  <div class="joy-layer" id="joyLayer" aria-hidden="true"></div>
+
+  <div class="crack-overlay" id="crackOverlay" aria-hidden="true">
+    <svg viewBox="0 0 1000 700" preserveAspectRatio="none">
+      <g class="cracks">
+        <path d="M510 330 470 278 482 224 430 166 447 102 401 39"/>
+        <path d="M510 330 565 291 589 240 650 217 681 149 739 119"/>
+        <path d="M510 330 566 362 624 354 670 403 749 416 803 477"/>
+        <path d="M510 330 487 390 440 424 426 491 366 535 344 635"/>
+        <path d="M510 330 449 339 394 315 325 344 251 314 173 340"/>
+        <path d="M470 278 414 266 375 220"/><path d="M565 291 622 308 678 281"/>
+        <path d="M487 390 528 446 516 509"/><path d="M394 315 350 271 296 264"/>
+      </g>
+      <circle cx="510" cy="330" r="14"/>
+    </svg>
+  </div>
+
+  <section class="report-overlay" id="reportOverlay" aria-hidden="true" aria-labelledby="reportTitle">
+    <div class="report-backdrop"></div>
+    <article class="report-card" id="reportCard">
+      <div class="report-tape" aria-hidden="true"></div>
+      <header class="report-header">
+        <div>
+          <span class="report-stamp">অতি গোপন</span>
+          <p>আচরণ গবেষণা বিভাগ</p>
+        </div>
+        <span class="report-serial" id="reportSerial">নং ০০০</span>
+      </header>
+
+      <div class="report-title-wrap">
+        <span class="report-doodle" aria-hidden="true">☻</span>
+        <div>
+          <small>আপনার ব্যক্তিগত</small>
+          <h2 id="reportTitle">চাপ-নিস-না রিপোর্ট</h2>
+        </div>
+      </div>
+
+      <div class="ending-block" id="endingBlock">
+        <span class="ending-icon" id="endingIcon" aria-hidden="true">🎭</span>
+        <div><small>আপনার আচরণে পাওয়া সমাপ্তি</small><h3 id="endingName">সাধারণ ভাই সমাপ্তি</h3><p id="endingText">বাটন জিতেছে, আপনি রিপোর্ট পেয়েছেন—সমাজ আপাতত নিরাপদ।</p></div>
+      </div>
+
+      <div class="personality-block">
+        <span>আজকের বৈজ্ঞানিক উপাধি</span>
+        <h3 id="personalityTitle">নিষেধাজ্ঞা-চালিত কৌতূহলী প্রাণী</h3>
+        <p id="personalityRoast">“করবেন না” শুনে আপনি “একবার করে দেখি” বোঝেন। ভাষাবিজ্ঞানীরা হতাশ।</p>
+        <button class="extra-roast-button" id="extraRoastButton" type="button">↻ আরেকটা রোস্ট</button>
+      </div>
+
+      <div class="report-bars">
+        <div class="report-row">
+          <div><span>কৌতূহল মাত্রা</span><b id="curiosityValue">৯১%</b></div>
+          <div class="report-track"><i id="curiosityBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>ধৈর্য শক্তি</span><b id="patienceValue">২৪%</b></div>
+          <div class="report-track"><i id="patienceBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>হুটহাট সিদ্ধান্ত</span><b id="impulseValue">৮৭%</b></div>
+          <div class="report-track"><i id="impulseBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>“আমি তো এমনিই” অজুহাত</span><b id="excuseValue">৭৬%</b></div>
+          <div class="report-track"><i id="excuseBar"></i></div>
+        </div>
+      </div>
+
+      <div class="report-evidence">
+        <span><b id="finalClicks">০</b> বার চাপ</span>
+        <span><b id="finalMisses">০</b> বার বাতাসে টোকা</span>
+        <span><b id="finalHesitations">০</b> বার গভীর ভাব</span>
+        <span><b id="finalShakes">০</b> বার ফোন ঝাঁকি</span>
+      </div>
+      <p class="record-compare" id="recordCompare">আগের রিপোর্ট পাওয়া যায়নি—আজকের লজ্জাই আপাতত ব্যক্তিগত রেকর্ড।</p>
+
+      <p class="report-verdict" id="reportVerdict">রায়: বাটন জিতেছে। আপনি অবশ্য বলবেন, “আমি ইচ্ছা করেই হেরেছি।”</p>
+
+      <div class="report-prescription">
+        <span aria-hidden="true">Rx</span>
+        <div><small>ভুয়া ডাক্তারের আসল পরামর্শ</small><strong id="prescriptionText">“চাপ দেব না” বলার পর ফোনটা দুহাতে পেছনে ধরুন।</strong></div>
+      </div>
+      <p class="report-good-news">ভালো খবর: আপনি হাসলে পরীক্ষায় পাস। না হাসলে বাটনকে আরেকবার সুযোগ দিন।</p>
+
+      <div class="report-actions">
+        <button class="replay-button" id="replayButton" type="button">আবার খেলুন <span>(ভুল প্রমাণ করুন)</span></button>
+        <button class="copy-button" id="copyButton" type="button"><span aria-hidden="true">▣</span> সামারি কপি করুন</button>
+      </div>
+      <div class="report-export-actions">
+        <button id="downloadReportButton" type="button"><span aria-hidden="true">↓</span> রিপোর্টের ছবি নামান</button>
+        <button id="shareReportButton" type="button"><span aria-hidden="true">↗</span> রিপোর্ট শেয়ার করুন</button>
+      </div>
+
+      <footer class="report-credit">
+        <span>এই মানসিক অত্যাচারের কারিগর</span>
+        <a href="https://tinyurl.com/aboutrafi" target="_blank" rel="noopener noreferrer">Rafiul Islam <b>পোর্টফোলিও দেখুন →</b></a>
+      </footer>
+    </article>
+  </section>
+
+  <section class="cabinet-overlay" id="cabinetOverlay" aria-hidden="true" aria-labelledby="cabinetTitle">
+    <div class="cabinet-backdrop" id="cabinetBackdrop"></div>
+    <article class="cabinet-panel">
+      <header><div><small>স্থায়ী লজ্জার সংগ্রহশালা</small><h2 id="cabinetTitle">আজব অর্জনের আলমারি</h2></div><button id="cabinetClose" type="button" aria-label="অর্জনের আলমারি বন্ধ করুন">×</button></header>
+      <p>আনলক করা অর্জনগুলো এই ব্রাউজারেই মনে রাখা হয়। কাউকে বলা হয় না—বন্ধুকে শেয়ার না করা পর্যন্ত।</p>
+      <div class="cabinet-grid" id="cabinetGrid"></div>
+      <footer><strong id="cabinetProgress">০/১২ আনলক</strong><span>বাকি অর্জনগুলো বাটনের সঙ্গে ষড়যন্ত্র করছে।</span></footer>
+    </article>
+  </section>
+
+  <footer class="site-footer">
+    <p>চাপ নিয়ে চাপ নিস না ভাই—হাসতে হাসতে আত্মসম্মান হারালে কর্তৃপক্ষ দায়ী নয়।</p>
+    <p>তৈরি করেছেন <a href="https://tinyurl.com/aboutrafi" target="_blank" rel="noopener noreferrer">Rafiul Islam ↗</a></p>
+  </footer>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

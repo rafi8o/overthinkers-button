@@ -1,0 +1,20 @@
+{
+  "name": "চাপ নিস না ভাই",
+  "short_name": "চাপ নিস না",
+  "description": "একটি বাটন, অনেক অজুহাত, আর আত্মনিয়ন্ত্রণের হাস্যকর পরীক্ষা।",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
