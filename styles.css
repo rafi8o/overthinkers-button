@@ -612,6 +612,46 @@ main {
 }
 .pointer-nudge.show { opacity: 1; transform: translateY(0) rotate(-7deg); }
 .pointer-nudge span { display: inline-block; margin-right: 4px; color: var(--coral); font-size: 24px; animation: nudge 1s ease-in-out infinite; }
+.undo-bait {
+  position: absolute;
+  z-index: 12;
+  right: 25px;
+  bottom: 82px;
+  min-width: 190px;
+  min-height: 48px;
+  padding: 7px 11px 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--mint);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) rotate(3deg) scale(.85);
+  transition: opacity .25s ease, transform .42s cubic-bezier(.2,1.25,.3,1), background .2s ease;
+}
+.undo-bait.show { opacity: 1; pointer-events: auto; transform: translateY(0) rotate(-1deg) scale(1); }
+.undo-bait:hover { background: var(--yellow); transform: translate(-1px,-1px) rotate(1deg); }
+.undo-bait:active { box-shadow: 1px 1px 0 var(--ink); transform: translate(2px,2px); }
+.undo-bait.denied { animation: undoDenied .58s ease; background: var(--coral); }
+.undo-bait > span:first-child {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 31px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  font-size: 20px;
+  font-weight: 900;
+}
+.undo-bait strong { display: block; font-family: var(--font-display); font-size: 10px; line-height: 1.15; }
+.undo-bait small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 7px; line-height: 1; }
 
 /* ——— নকল বাটন, কণা ——— */
 .decoy-layer, .particle-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -665,6 +705,160 @@ main {
   pointer-events: none;
   animation: missFloat .8s ease forwards;
 }
+.impact-word {
+  position: absolute;
+  z-index: 18;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3vw, 28px);
+  font-weight: 900;
+  letter-spacing: -.04em;
+  text-shadow: 2px 2px 0 var(--cream), 4px 4px 0 var(--coral);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--impact-rotate, -8deg));
+  animation: impactFly .72s cubic-bezier(.14,.8,.25,1) forwards;
+}
+
+/* ——— আঙুলের অজুহাত ও হঠাৎ দর্শক ——— */
+.finger-alibi {
+  position: absolute;
+  z-index: 6;
+  left: 25px;
+  bottom: 20px;
+  max-width: 235px;
+  min-height: 48px;
+  padding: 7px 11px 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(24,42,49,.17);
+  border-radius: 14px;
+  background: rgba(255,250,241,.68);
+  backdrop-filter: blur(7px);
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+  transition: background .25s ease, transform .25s ease;
+}
+.finger-alibi.pop { animation: alibiPop .5s cubic-bezier(.2,1.2,.3,1); }
+.alibi-hand {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 31px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  font-size: 18px;
+  animation: fingerWiggle 2.3s ease-in-out infinite;
+}
+.finger-alibi small { display: block; color: var(--coral-dark); font-size: 7px; font-weight: 800; letter-spacing: .06em; }
+.finger-alibi strong { display: block; margin-top: 2px; font-size: 10px; line-height: 1.25; }
+.heckler {
+  position: absolute;
+  z-index: 13;
+  top: 142px;
+  right: 20px;
+  width: min(230px, 36%);
+  min-width: 180px;
+  padding: 10px 12px 10px 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px 16px 5px 16px;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--yellow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(35px) rotate(4deg) scale(.82);
+  transition: opacity .25s ease, transform .42s cubic-bezier(.2,1.3,.3,1);
+}
+.heckler.show { opacity: 1; transform: translateX(0) rotate(1.5deg) scale(1); }
+.heckler::after {
+  content: "";
+  position: absolute;
+  right: 13px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.heckler-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--yellow);
+  font-size: 18px;
+}
+.heckler small { display: block; color: var(--yellow); font-size: 8px; font-weight: 800; }
+.heckler strong { display: block; margin-top: 2px; font-size: 10px; line-height: 1.3; }
+
+/* ——— আজব অর্জন ও হাসির বৃষ্টি ——— */
+.achievement {
+  position: fixed;
+  z-index: 125;
+  right: 24px;
+  bottom: max(88px, calc(env(safe-area-inset-bottom) + 72px));
+  width: min(350px, calc(100% - 30px));
+  min-height: 82px;
+  padding: 12px 14px 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 18px 6px 18px 18px;
+  background: var(--yellow);
+  box-shadow: 7px 7px 0 var(--ink), 0 20px 48px rgba(24,42,49,.2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(100% + 50px)) rotate(5deg);
+  transition: opacity .25s ease, transform .5s cubic-bezier(.18,1.25,.3,1);
+}
+.achievement.show { opacity: 1; transform: translateX(0) rotate(-1deg); }
+.achievement::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(24,42,49,.28);
+  border-radius: 13px 3px 13px 13px;
+  pointer-events: none;
+}
+.achievement-icon {
+  position: relative;
+  z-index: 1;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 50px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  font-size: 25px;
+}
+.achievement div { position: relative; z-index: 1; }
+.achievement small { display: block; color: var(--coral-dark); font-size: 8px; font-weight: 900; letter-spacing: .1em; }
+.achievement strong { display: block; margin-top: 2px; font-family: var(--font-display); font-size: 14px; line-height: 1.2; }
+.achievement p { margin: 2px 0 0; color: rgba(24,42,49,.72); font-size: 10px; line-height: 1.25; }
+.joy-layer { position: fixed; z-index: 124; inset: 0; overflow: hidden; pointer-events: none; }
+.joy-emoji {
+  --joy-x: 0px;
+  --joy-spin: 180deg;
+  position: absolute;
+  top: -40px;
+  font-size: clamp(18px, 3vw, 31px);
+  filter: drop-shadow(1px 2px 0 rgba(24,42,49,.16));
+  animation: joyFall var(--joy-duration, 1.6s) cubic-bezier(.18,.72,.3,1) forwards;
+}
 
 /* ——— মেজাজ ——— */
 .mood-card {
@@ -690,6 +884,61 @@ main {
 .mood-card[data-level="3"] .mood-track i.active { background: var(--coral); }
 .mood-card[data-level="4"] .mood-track i.active { background: var(--purple); }
 .mood-scale { display: flex; justify-content: space-between; color: rgba(24,42,49,.46); font-size: 8px; }
+.conscience-card {
+  margin-top: 9px;
+  min-height: 57px;
+  padding: 8px 12px 8px 9px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(255,255,255,.5);
+  transition: background .3s ease, transform .3s ease;
+}
+.conscience-card.pop { animation: consciencePop .5s cubic-bezier(.2,1.15,.3,1); }
+.conscience-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+  color: var(--cream);
+  background: var(--teal);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: background .3s ease, transform .3s ease;
+}
+.conscience-card small { display: block; color: var(--ink-soft); font-size: 8px; }
+.conscience-card strong { display: block; margin-top: 2px; font-size: 12px; line-height: 1.25; }
+.conscience-state {
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal);
+  border: 1px solid rgba(22,124,121,.18);
+  border-radius: 999px;
+  background: rgba(152,227,194,.17);
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conscience-state i { width: 6px; height: 6px; border-radius: 50%; background: #43b86f; animation: livePulse 1.8s ease-in-out infinite; }
+.conscience-card[data-status="typing"] .conscience-avatar { background: var(--yellow); color: var(--ink); transform: rotate(-4deg); }
+.conscience-card[data-status="typing"] .conscience-state { color: #936c05; background: rgba(255,201,75,.16); }
+.conscience-card[data-status="typing"] .conscience-state i { background: var(--yellow); }
+.conscience-card[data-status="muted"] .conscience-avatar { background: var(--coral); }
+.conscience-card[data-status="muted"] .conscience-state { color: var(--coral-dark); background: rgba(255,95,77,.1); }
+.conscience-card[data-status="muted"] .conscience-state i { background: var(--coral); animation: none; }
+.conscience-card[data-status="offline"] { background: rgba(24,42,49,.055); }
+.conscience-card[data-status="offline"] .conscience-avatar { background: var(--ink-soft); transform: rotate(7deg); }
+.conscience-card[data-status="offline"] .conscience-state { color: var(--ink-soft); background: rgba(24,42,49,.06); }
+.conscience-card[data-status="offline"] .conscience-state i { background: #8d9a9e; animation: none; }
 
 /* ——— ভুয়া অ্যালার্ট, টোস্ট, ফাটল ——— */
 .fake-alert {
@@ -747,7 +996,7 @@ main {
 }
 .toast {
   position: fixed;
-  z-index: 110;
+  z-index: 230;
   left: 50%;
   bottom: max(25px, env(safe-area-inset-bottom));
   max-width: calc(100% - 30px);
@@ -843,6 +1092,7 @@ main {
 .report-title-wrap small { color: var(--ink-soft); font-size: 11px; }
 .report-title-wrap h2 { margin: 1px 0 0; font-family: var(--font-display); font-size: clamp(25px, 5vw, 37px); line-height: 1.05; letter-spacing: -.04em; }
 .personality-block {
+  position: relative;
   margin-top: 20px;
   padding: 16px 18px 15px;
   border: 1.5px solid var(--ink);
@@ -853,6 +1103,23 @@ main {
 .personality-block > span { color: var(--teal); font-size: 9px; font-weight: 800; letter-spacing: .09em; }
 .personality-block h3 { margin: 4px 0 5px; font-family: var(--font-display); font-size: clamp(17px, 3.4vw, 23px); line-height: 1.25; }
 .personality-block p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
+.personality-block.roasted { animation: roastSwap .48s cubic-bezier(.2,1.2,.3,1); }
+.extra-roast-button {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  padding: 4px 7px 3px;
+  color: var(--ink);
+  border: 1px solid rgba(24,42,49,.35);
+  border-radius: 999px;
+  background: rgba(255,250,241,.72);
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.extra-roast-button:hover { background: var(--yellow); transform: rotate(-2deg) scale(1.04); }
+.extra-roast-button:active { transform: scale(.95); }
 .report-bars { margin-top: 18px; display: grid; gap: 11px; }
 .report-row > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 600; }
 .report-row b { font-family: var(--font-display); font-size: 11px; }
@@ -875,7 +1142,35 @@ main {
 .report-evidence span:last-child { border-right: 0; }
 .report-evidence b { display: block; font-family: var(--font-display); font-size: 17px; }
 .report-verdict { margin: 14px 0 0; font-size: 12px; font-weight: 600; line-height: 1.45; text-align: center; }
-.report-actions { margin-top: 17px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; }
+.report-prescription {
+  margin-top: 13px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed var(--teal);
+  border-radius: 11px;
+  background: rgba(152,227,194,.18);
+  transform: rotate(.4deg);
+}
+.report-prescription > span {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 35px;
+  color: var(--teal);
+  border: 1.5px solid var(--teal);
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: italic;
+}
+.report-prescription small { display: block; color: var(--teal); font-size: 8px; font-weight: 800; letter-spacing: .07em; }
+.report-prescription strong { display: block; margin-top: 2px; font-size: 10px; line-height: 1.3; }
+.report-good-news { margin: 8px 0 0; color: var(--ink-soft); font-size: 9px; line-height: 1.35; text-align: center; }
+.report-actions { margin-top: 14px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; }
 .report-actions button {
   min-height: 46px;
   padding: 9px 14px;
@@ -944,6 +1239,21 @@ main {
 @keyframes missFloat { 0% { opacity: 0; transform: translate(-50%,-20%) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-150%) scale(1.1) rotate(-7deg); } }
 @keyframes drawCrack { to { stroke-dashoffset: 0; } }
 @keyframes crackFlash { 0% { opacity: 0; } 8%,70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes impactFly {
+  0% { opacity: 0; transform: translate(-50%,-15%) rotate(var(--impact-rotate)) scale(.35); }
+  28% { opacity: 1; transform: translate(-50%,-75%) rotate(var(--impact-rotate)) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%,-190%) rotate(8deg) scale(.9); }
+}
+@keyframes alibiPop { 0%,100% { transform: rotate(-1.2deg) scale(1); } 45% { transform: rotate(2deg) scale(1.06); background: rgba(255,201,75,.42); } }
+@keyframes fingerWiggle { 0%,75%,100% { transform: rotate(0); } 82% { transform: rotate(-14deg) translateY(-2px); } 90% { transform: rotate(11deg); } }
+@keyframes undoDenied { 0%,100% { translate: 0 0; } 18% { translate: -8px 0; } 36% { translate: 7px 0; } 54% { translate: -5px 0; } 72% { translate: 3px 0; } }
+@keyframes consciencePop { 0%,100% { transform: rotate(0) scale(1); } 38% { transform: rotate(-1deg) scale(1.025); } 67% { transform: rotate(.5deg) scale(.99); } }
+@keyframes roastSwap { 0%,100% { transform: rotate(0) scale(1); } 35% { transform: rotate(-1.5deg) scale(1.025); background: rgba(255,95,77,.16); } 70% { transform: rotate(.6deg) scale(.99); } }
+@keyframes joyFall {
+  0% { opacity: 0; transform: translate(0,-30px) rotate(0) scale(.65); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--joy-x), calc(100vh + 80px)) rotate(var(--joy-spin)) scale(1.1); }
+}
 
 /* ——— ছোট পর্দা ——— */
 @media (max-width: 940px) {
@@ -991,17 +1301,35 @@ main {
   .corner-bottom { right: 20px; bottom: 24px; }
   .tiny-disclaimer { right: 20px; bottom: 12px; }
   .pointer-nudge { left: 8%; bottom: 13%; }
+  .undo-bait { right: 14px; bottom: 72px; min-width: 166px; min-height: 43px; padding: 6px 8px; }
+  .undo-bait > span:first-child { width: 28px; height: 28px; flex-basis: 28px; font-size: 17px; }
+  .undo-bait strong { font-size: 9px; }
+  .finger-alibi { left: 17px; bottom: 18px; max-width: 205px; min-height: 42px; padding: 6px 9px 6px 7px; }
+  .alibi-hand { width: 28px; height: 28px; flex-basis: 28px; font-size: 16px; }
+  .finger-alibi strong { font-size: 9px; }
+  .heckler { top: 152px; right: 12px; width: 174px; min-width: 0; padding: 8px; }
+  .heckler-icon { width: 30px; height: 30px; flex-basis: 30px; font-size: 16px; }
+  .heckler strong { font-size: 9px; }
+  .achievement { right: 12px; bottom: max(82px, calc(env(safe-area-inset-bottom) + 68px)); width: calc(100% - 24px); min-height: 74px; padding: 10px 12px 9px 10px; }
+  .achievement-icon { width: 44px; height: 44px; flex-basis: 44px; font-size: 22px; }
+  .achievement strong { font-size: 13px; }
   .mood-card { grid-template-columns: 124px 1fr; padding: 11px 12px; }
   .mood-copy strong { font-size: 13px; }
+  .conscience-card { grid-template-columns: 36px 1fr auto; min-height: 53px; padding: 7px 9px 7px 7px; gap: 8px; }
+  .conscience-avatar { width: 36px; height: 36px; font-size: 11px; }
+  .conscience-card strong { font-size: 10px; }
+  .conscience-state { padding: 4px 6px; font-size: 7px; }
   .decoy-button { min-width: 82px; max-width: 110px; min-height: 44px; padding: 7px 9px; font-size: 9px; }
   .site-footer { width: calc(100% - 26px); margin-top: 40px; padding-bottom: 24px; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
   .report-overlay { padding: 14px; }
   .report-card { max-height: calc(100vh - 24px); padding: 24px 18px 20px; box-shadow: 7px 8px 0 var(--yellow); }
   .report-title-wrap { gap: 10px; }
+  .report-title-wrap h2 { font-size: 23px; }
   .report-doodle { width: 50px; height: 50px; flex-basis: 50px; font-size: 27px; }
   .personality-block { padding: 13px 14px; }
-  .report-actions { grid-template-columns: 1fr; }
-  .report-actions button { min-height: 43px; }
+  .extra-roast-button { top: 7px; right: 7px; padding: 3px 5px; font-size: 7px; }
+  .report-actions { grid-template-columns: 1.08fr .92fr; }
+  .report-actions button { min-height: 43px; padding-inline: 9px; font-size: 11px; }
   .report-credit { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
   .report-credit a { text-align: center; }
 }
@@ -1016,6 +1344,11 @@ main {
   .mood-scale { display: none; }
   .report-evidence { font-size: 9px; }
   .report-evidence span { padding: 0 4px; }
+}
+
+@media (max-width: 350px) {
+  .report-actions { grid-template-columns: 1fr; }
+  .report-actions button { min-height: 41px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
