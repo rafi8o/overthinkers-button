@@ -6,6 +6,8 @@
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const bn = (value) => String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[digit]);
 
+  const GAME_NAME = "চাপ নিস না ভাই";
+
   const ui = {
     playfield: $("#playfield"),
     mainButton: $("#mainButton"),
@@ -675,7 +677,7 @@
     const serial = (state.clicks * 37 + state.misses * 11 + state.hesitations * 19) % 1000;
     ui.reportSerial.textContent = `নং ${bn(String(serial).padStart(3, "0"))}`;
     ui.personalityTitle.textContent = report.title;
-    ui.personalityRoast.textContent = `“${report.roast.replace(/^“|”$/g, "") }”`;
+    ui.personalityRoast.textContent = `“${report.roast.replace(/^“|”$/g, "")}”`;
     ui.curiosityValue.textContent = `${bn(report.curiosity)}%`;
     ui.patienceValue.textContent = `${bn(report.patience)}%`;
     ui.impulseValue.textContent = `${bn(report.impulse)}%`;
@@ -705,7 +707,7 @@
   function reportSummary() {
     const report = state.report || calculateReport();
     return [
-      "🧠 আমার ওভারথিংকার রিপোর্ট",
+      `🧠 ${GAME_NAME} — ওভারথিংকার রিপোর্ট`,
       `উপাধি: ${report.title}`,
       `কৌতূহল মাত্রা: ${bn(report.curiosity)}%`,
       `ধৈর্য শক্তি: ${bn(report.patience)}%`,
