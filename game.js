@@ -7,6 +7,10 @@
   const bn = (value) => String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[digit]);
 
   const ui = {
+    bootLoader: $("#bootLoader"),
+    loadingText: $("#loadingText"),
+    loadingBar: $("#loadingBar"),
+    loadingPercent: $("#loadingPercent"),
     playfield: $("#playfield"),
     mainButton: $("#mainButton"),
     buttonHome: $("#buttonHome"),
@@ -52,6 +56,11 @@
     achievementText: $("#achievementText"),
     joyLayer: $("#joyLayer"),
     crackOverlay: $("#crackOverlay"),
+    motionToggle: $("#motionToggle"),
+    motionText: $("#motionText"),
+    motionInvite: $("#motionInvite"),
+    enableMotion: $("#enableMotion"),
+    dismissMotion: $("#dismissMotion"),
     soundToggle: $("#soundToggle"),
     soundText: $("#soundText"),
     reportOverlay: $("#reportOverlay"),
@@ -71,6 +80,7 @@
     finalClicks: $("#finalClicks"),
     finalMisses: $("#finalMisses"),
     finalHesitations: $("#finalHesitations"),
+    finalShakes: $("#finalShakes"),
     reportVerdict: $("#reportVerdict"),
     prescriptionText: $("#prescriptionText"),
     extraRoastButton: $("#extraRoastButton"),
@@ -138,6 +148,27 @@
     "নিজেকে আটকাতে পারেননি, কিন্তু রিপোর্টটা কপি করবেন—অগ্রাধিকার একদম পরিষ্কার।"
   ];
 
+  const loadingSteps = [
+    [0, "আত্মনিয়ন্ত্রণ খোঁজা হচ্ছে…"],
+    [18, "আপনার ধৈর্যের ফাইল খোলা হচ্ছে…"],
+    [35, "ফাইল খালি। টর্চ জ্বালিয়ে আবার খুঁজছি…"],
+    [52, "বাটনের নাটক হালকা আঁচে গরম হচ্ছে…"],
+    [69, "আঙুলের অজুহাত আগে থেকেই প্রস্তুত…"],
+    [84, "বিবেক সংযোগ দিতে অস্বীকার করেছে…"],
+    [96, "শেষবার বলছি—লোডিং বারেও চাপিস না!"],
+    [100, "সব প্রস্তুত। এখন কিছুতেই চাপিস না ভাই!"]
+  ];
+
+  const shakeDialogues = [
+    "ভাই! ফোন ঝাঁকাচ্ছিস কেন? আমি কি শরবত?",
+    "আস্তে! আমার ভেতরে ব্যাটারি নেই—ভয় আছে!",
+    "এভাবে নাড়লে নেটওয়ার্ক না, আমার আত্মা চলে যাবে!",
+    "ফোনটা রাখ! ভূমিকম্প বিভাগ আমাকে কল দিচ্ছে!",
+    "বাটন চাপতে বলিনি—জিমে ভর্তি করেছিস নাকি?",
+    "আরেকবার ঝাঁকালেই আমি বমির ইমোজি পাঠাব!",
+    "ভাই, আমি বাটন। তোর প্রোটিন শেক না!"
+  ];
+
   const state = {
     clicks: 0,
     misses: 0,
@@ -156,6 +187,13 @@
     undoAttempts: 0,
     roastIndex: -1,
     hiddenAt: 0,
+    phoneShakes: 0,
+    lastShakeAt: 0,
+    lastMotion: null,
+    motionOriginalLabel: null,
+    motionEnabled: false,
+    motionListening: false,
+    booted: false,
     achievements: new Set(),
     soundEnabled: true,
     ended: false,
@@ -286,6 +324,194 @@
   }
 
   const audio = new ComicAudio();
+
+  function startBootSequence() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reducedMotion ? 450 : 2550;
+    let startedAt = 0;
+    let lastText = "";
+
+    function drawFrame(timestamp) {
+      if (!startedAt) startedAt = timestamp;
+      const elapsed = timestamp - startedAt;
+      const ratio = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - ratio, 1.45);
+      const progress = Math.min(100, Math.floor(eased * 100));
+      const step = [...loadingSteps].reverse().find(([threshold]) => progress >= threshold) || loadingSteps[0];
+
+      ui.loadingBar.style.width = `${progress}%`;
+      ui.loadingPercent.textContent = `${bn(progress)}%`;
+      if (step[1] !== lastText) {
+        ui.loadingText.textContent = step[1];
+        lastText = step[1];
+      }
+
+      if (ratio < 1) {
+        window.requestAnimationFrame(drawFrame);
+        return;
+      }
+
+      ui.loadingBar.style.width = "100%";
+      ui.loadingPercent.textContent = "১০০%";
+      ui.loadingText.textContent = loadingSteps[loadingSteps.length - 1][1];
+      window.setTimeout(finishBootSequence, reducedMotion ? 80 : 420);
+    }
+
+    window.requestAnimationFrame(drawFrame);
+  }
+
+  function finishBootSequence() {
+    state.booted = true;
+    state.lastActionAt = Date.now();
+    ui.bootLoader.classList.add("leaving");
+    ui.bootLoader.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-loading");
+    window.setTimeout(maybeShowMotionInvite, 760);
+  }
+
+  function motionIsSupported() {
+    return typeof window.DeviceMotionEvent !== "undefined";
+  }
+
+  function hideMotionInvite() {
+    ui.motionInvite.classList.remove("show");
+    ui.motionInvite.setAttribute("aria-hidden", "true");
+  }
+
+  function maybeShowMotionInvite() {
+    const likelyPhone = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+    if (!state.motionEnabled && likelyPhone && motionIsSupported()) {
+      ui.motionInvite.setAttribute("aria-hidden", "false");
+      ui.motionInvite.classList.add("show");
+    }
+  }
+
+  function updateMotionToggle(enabled) {
+    ui.motionToggle.classList.toggle("active", enabled);
+    ui.motionToggle.setAttribute("aria-pressed", String(enabled));
+    ui.motionToggle.setAttribute("aria-label", enabled ? "ফোন ঝাঁকানো মোড বন্ধ করুন" : "ফোন ঝাঁকানো মোড চালু করুন");
+    ui.motionText.textContent = enabled ? "ঝাঁকুনি চালু" : "ঝাঁকুনি বন্ধ";
+  }
+
+  async function enableMotionMode() {
+    if (!motionIsSupported()) {
+      showToast("এই জাদুটা ফোনে কাজ করে ভাই—মনিটর ঝাঁকালে শুধু টেবিল রাগ করবে।", 3200);
+      return;
+    }
+
+    try {
+      if (typeof window.DeviceMotionEvent.requestPermission === "function") {
+        const permission = await window.DeviceMotionEvent.requestPermission();
+        if (permission !== "granted") {
+          hideMotionInvite();
+          showToast("অনুমতি না দিলে বাটন শান্তিতে থাকবে। বাটন গোপনে আপনাকে ধন্যবাদ দিয়েছে।", 3400);
+          return;
+        }
+      }
+
+      if (!state.motionListening) {
+        window.addEventListener("devicemotion", handleDeviceMotion, { passive: true });
+        state.motionListening = true;
+      }
+      state.motionEnabled = true;
+      state.lastMotion = null;
+      updateMotionToggle(true);
+      hideMotionInvite();
+      audio.chime();
+      showToast("ঝাঁকুনি চালু! ফোনটা আলতো নাড়ুন—বাটনের কোমর একটু দুর্বল।", 3300);
+    } catch (_) {
+      hideMotionInvite();
+      showToast("ঝাঁকুনি চালু হলো না। ফোনটি সম্ভবত বাটনের পক্ষ নিয়েছে।", 3200);
+    }
+  }
+
+  function toggleMotionMode() {
+    if (!state.motionEnabled) {
+      enableMotionMode();
+      return;
+    }
+    state.motionEnabled = false;
+    state.lastMotion = null;
+    updateMotionToggle(false);
+    showToast("ঝাঁকুনি বন্ধ। বাটন বসে বসে মাথা ঠান্ডা করছে।");
+  }
+
+  function handleDeviceMotion(event) {
+    if (!state.motionEnabled || !state.booted || state.ended || ui.reportOverlay.classList.contains("show")) return;
+    const acceleration = event.accelerationIncludingGravity || event.acceleration;
+    if (!acceleration) return;
+    const current = {
+      x: Number(acceleration.x) || 0,
+      y: Number(acceleration.y) || 0,
+      z: Number(acceleration.z) || 0
+    };
+    if (!state.lastMotion) {
+      state.lastMotion = current;
+      return;
+    }
+
+    const deltaX = current.x - state.lastMotion.x;
+    const deltaY = current.y - state.lastMotion.y;
+    const deltaZ = current.z - state.lastMotion.z;
+    const force = Math.hypot(deltaX, deltaY, deltaZ);
+    state.lastMotion = current;
+    const now = Date.now();
+    if (force > 13.5 && now - state.lastShakeAt > 850) {
+      handlePhoneShake(force, now);
+    }
+  }
+
+  function tossButtonFromMotion(force) {
+    const field = ui.playfield.getBoundingClientRect();
+    const button = ui.buttonHome.getBoundingClientRect();
+    const maxX = Math.max(35, (field.width - button.width) / 2 - 28);
+    const power = clamp(force / 24, .55, 1);
+    const direction = state.phoneShakes % 2 ? 1 : -1;
+    const x = direction * maxX * (.42 + Math.random() * .4) * power;
+    const y = clamp((Math.random() * 2 - 1) * field.height * .16 * power + 20, -field.height * .15, field.height * .22);
+    ui.buttonHome.style.setProperty("--x", `${x.toFixed(0)}px`);
+    ui.buttonHome.style.setProperty("--y", `${y.toFixed(0)}px`);
+  }
+
+  function handlePhoneShake(force, now = Date.now()) {
+    if (state.ended || !state.booted) return;
+    state.phoneShakes += 1;
+    state.lastShakeAt = now;
+    state.lastActionAt = now;
+    const clickSnapshot = state.clicks;
+    if (!state.motionOriginalLabel) state.motionOriginalLabel = ui.buttonLabel.textContent;
+
+    const buttonRect = ui.mainButton.getBoundingClientRect();
+    const centerX = buttonRect.left + buttonRect.width / 2;
+    const centerY = buttonRect.top + buttonRect.height / 2;
+    retrigger(ui.mainButton, "phone-tossed", 820);
+    setFace("panic");
+    tossButtonFromMotion(force);
+    shake(state.phoneShakes % 3 === 0);
+    burst(centerX, centerY, 10);
+    impactWord(centerX, centerY, state.phoneShakes % 2 ? "ও মা!" : "মাথা ঘুরে!");
+    setLabel(`মাথা ঘুরছে… ${bn(state.phoneShakes)} বার!`);
+    say(shakeDialogues[(state.phoneShakes - 1) % shakeDialogues.length], state.phoneShakes % 3 === 0 ? "yell" : "normal");
+    setAlibi("আমি ফোন ঝাঁকাইনি—পৃথিবীটাই একটু নড়ে উঠেছিল।");
+    setConscience("ফোনের সঙ্গে বিবেকও মাথা ঘুরে বসে পড়েছে", "typing", "বমি আসছে…");
+    audio.squeak();
+
+    if (state.phoneShakes === 3) {
+      showAchievement("human-earthquake", "🌪️", "পকেট-সাইজ মানব ভূমিকম্প", "ফোন, বাটন ও বিবেক—তিনটাকেই একসঙ্গে নাড়িয়ে দিলেন।");
+    } else if (state.phoneShakes === 5) {
+      showAlert("আপনার এলাকায় ভূমিকম্প নয়—একজন অতিউৎসাহী খেলোয়াড় পাওয়া গেছে।", "ভুয়া ভূমিকম্প অধিদপ্তর", "〰");
+    }
+
+    const shakeSnapshot = state.lastShakeAt;
+    later(() => {
+      if (state.lastShakeAt === shakeSnapshot && state.clicks === clickSnapshot && !state.ended) {
+        setLabel(state.motionOriginalLabel || "চাপ নিস না ভাই");
+        state.motionOriginalLabel = null;
+      } else if (state.clicks !== clickSnapshot) {
+        state.motionOriginalLabel = null;
+      }
+    }, 1450);
+  }
 
   function retrigger(element, className, duration = 600) {
     element.classList.remove(className);
@@ -841,7 +1067,7 @@
   }
 
   function registerHesitation() {
-    if (state.ended || ui.reportOverlay.classList.contains("show")) return;
+    if (!state.booted || state.ended || ui.reportOverlay.classList.contains("show")) return;
     const now = Date.now();
     const quietFor = now - state.lastActionAt;
     if (quietFor < 6200 || now - state.lastHesitationAt < 8500) return;
@@ -875,7 +1101,10 @@
 
     let title = "নিষেধাজ্ঞা-চালিত কৌতূহলী প্রাণী";
     let roast = "“করবেন না” শুনে আপনি “একবার করে দেখি” বোঝেন। ভাষাবিজ্ঞানীরা হতাশ।";
-    if (state.rageBursts >= 1 || state.rapidClicks >= 5) {
+    if (state.phoneShakes >= 3) {
+      title = "পকেট-সাইজ মানব ভূমিকম্প";
+      roast = "বাটন চাপা যথেষ্ট ছিল না—পুরো ফোনটাকেই লাচ্ছির গ্লাস বানিয়ে ফেলেছেন।";
+    } else if (state.rageBursts >= 1 || state.rapidClicks >= 5) {
       title = "টার্বো-আঙুলের আবেগী যোদ্ধা";
       roast = "আপনি সিদ্ধান্ত নেন দ্রুত, চাপেন আরও দ্রুত, তারপর বলেন—‘আসলে পরীক্ষা করছিলাম।’";
     } else if (state.hesitations >= 3) {
@@ -890,7 +1119,9 @@
     }
 
     let verdict = "রায়: বাটন জিতেছে। আপনি অবশ্য বলবেন, ‘আমি ইচ্ছা করেই হেরেছি।’";
-    if (state.hesitations > state.rapidClicks) {
+    if (state.phoneShakes >= 3) {
+      verdict = "রায়: বাটন জিতেছে, ফোন মাথা ঘুরে বসে আছে, আর আপনি বলছেন—‘আমি তো আলতো নেড়েছি।’";
+    } else if (state.hesitations > state.rapidClicks) {
       verdict = "রায়: আপনি অনেক ভেবেছেন। বাটন অপেক্ষা করেছে। শেষে দুজনেই যা হওয়ার তাই করেছেন।";
     } else if (state.rageBursts) {
       verdict = "রায়: বাটন জিতেছে, কিন্তু আপনার আঙুল আপিল করার আগেই আরও তিনবার চাপ দিয়েছে।";
@@ -899,7 +1130,9 @@
     }
 
     let prescription = "‘চাপ দেব না’ বলার পর ফোনটা দুহাতে পেছনে ধরুন। প্রয়োজনে হাত দুটোকে আলাদা কক্ষে রাখুন।";
-    if (state.rageBursts || state.rapidClicks >= 5) {
+    if (state.phoneShakes >= 3) {
+      prescription = "ফোনটিকে সমতল জায়গায় শুইয়ে দিন। নিজে পাঁচ মিনিট ভূমিকম্পমুক্ত এলাকায় বসুন।";
+    } else if (state.rageBursts || state.rapidClicks >= 5) {
       prescription = "আঙুলটিকে পাঁচ মিনিট এয়ারপ্লেন মোডে রাখুন। চার্জার নয়—এক কাপ চা দিন।";
     } else if (state.hesitations >= 3) {
       prescription = "ছোট সিদ্ধান্তের আগে আন্তর্জাতিক সম্মেলন ডাকা বন্ধ করুন। চায়ের খরচ কমবে।";
@@ -913,7 +1146,7 @@
   function buildReport() {
     const report = calculateReport();
     state.report = report;
-    const serial = (state.clicks * 37 + state.misses * 11 + state.hesitations * 19) % 1000;
+    const serial = (state.clicks * 37 + state.misses * 11 + state.hesitations * 19 + state.phoneShakes * 23) % 1000;
     ui.reportSerial.textContent = `নং ${bn(String(serial).padStart(3, "0"))}`;
     ui.personalityTitle.textContent = report.title;
     ui.personalityRoast.textContent = `“${report.roast.replace(/^“|”$/g, "") }”`;
@@ -924,6 +1157,7 @@
     ui.finalClicks.textContent = bn(state.clicks);
     ui.finalMisses.textContent = bn(state.misses);
     ui.finalHesitations.textContent = bn(state.hesitations);
+    ui.finalShakes.textContent = bn(state.phoneShakes);
     ui.reportVerdict.textContent = report.verdict;
     ui.prescriptionText.textContent = report.prescription;
   }
@@ -953,7 +1187,7 @@
       `কৌতূহল মাত্রা: ${bn(report.curiosity)}%`,
       `ধৈর্য শক্তি: ${bn(report.patience)}%`,
       `হুটহাট সিদ্ধান্ত: ${bn(report.impulse)}%`,
-      `চাপ: ${bn(state.clicks)} বার | মিস: ${bn(state.misses)} বার | গভীর ভাব: ${bn(state.hesitations)} বার`,
+      `চাপ: ${bn(state.clicks)} বার | মিস: ${bn(state.misses)} বার | গভীর ভাব: ${bn(state.hesitations)} বার | ফোন ঝাঁকি: ${bn(state.phoneShakes)} বার`,
       report.verdict,
       `ভুয়া ডাক্তারের পরামর্শ: ${report.prescription}`,
       "ভালো খবর: হাসলে পরীক্ষায় পাস!",
@@ -1003,6 +1237,10 @@
       undoAttempts: 0,
       roastIndex: -1,
       hiddenAt: 0,
+      phoneShakes: 0,
+      lastShakeAt: 0,
+      lastMotion: null,
+      motionOriginalLabel: null,
       achievements: new Set(),
       ended: false,
       report: null
@@ -1012,6 +1250,7 @@
     document.body.style.overflow = "";
     ui.fakeAlert.classList.remove("show");
     ui.toast.classList.remove("show");
+    hideMotionInvite();
     ui.achievement.classList.remove("show");
     ui.heckler.classList.remove("show");
     ui.heckler.setAttribute("aria-hidden", "true");
@@ -1041,6 +1280,7 @@
     ui.clickCount.textContent = "০";
     ui.missCount.textContent = "০";
     ui.thinkCount.textContent = "০";
+    ui.finalShakes.textContent = "০";
     ui.curiosityBar.style.width = "0";
     ui.patienceBar.style.width = "0";
     ui.impulseBar.style.width = "0";
@@ -1073,6 +1313,12 @@
   ui.undoBait.addEventListener("pointerdown", (event) => event.stopPropagation());
   ui.undoBait.addEventListener("click", handleFakeUndo);
   ui.alertClose.addEventListener("click", () => ui.fakeAlert.classList.remove("show"));
+  ui.motionToggle.addEventListener("click", toggleMotionMode);
+  ui.enableMotion.addEventListener("click", enableMotionMode);
+  ui.dismissMotion.addEventListener("click", () => {
+    hideMotionInvite();
+    showToast("ঠিক আছে ভাই। বাটন আজকের মতো বেঁচে গেল। উপরের 〰 চিহ্ন থেকে পরে চালাতে পারিস।", 3200);
+  });
   ui.soundToggle.addEventListener("click", toggleSound);
   ui.replayButton.addEventListener("click", resetGame);
   ui.copyButton.addEventListener("click", copySummary);
@@ -1104,5 +1350,6 @@
       }
     }
   });
+  startBootSequence();
   window.setInterval(registerHesitation, 1100);
 })();
