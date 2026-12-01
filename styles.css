@@ -37,6 +37,92 @@ button { font: inherit; }
 a { color: inherit; }
 
 ::selection { background: var(--yellow); color: var(--ink); }
+body.is-loading { overflow: hidden; }
+
+/* ——— শুরু হওয়ার আগের অতি জরুরি নাটক ——— */
+.boot-loader {
+  position: fixed;
+  z-index: 500;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255,255,255,.72), transparent 34%),
+    linear-gradient(145deg, #efe7d9, #f8f3e9 56%, #e8eadf);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .55s ease, visibility .55s ease;
+}
+.boot-loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .26;
+  background-image:
+    linear-gradient(rgba(24,42,49,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24,42,49,.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle, #000 10%, transparent 72%);
+}
+.boot-loader.leaving { opacity: 0; visibility: hidden; }
+.boot-card {
+  position: relative;
+  width: min(470px, 100%);
+  padding: 38px clamp(24px, 6vw, 46px) 28px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  background: var(--cream);
+  box-shadow: 10px 11px 0 var(--ink), 0 32px 90px rgba(24,42,49,.18);
+  text-align: center;
+  transform: rotate(-.7deg);
+}
+.boot-card::after {
+  content: "চাপ দিলে লোডিং দ্রুত হবে না";
+  position: absolute;
+  top: 18px;
+  right: -48px;
+  width: 180px;
+  padding: 4px 0;
+  color: var(--ink);
+  background: var(--yellow);
+  font-size: 7px;
+  font-weight: 800;
+  transform: rotate(35deg);
+}
+.boot-face {
+  position: relative;
+  width: 86px;
+  height: 66px;
+  margin: 0 auto 19px;
+  border: 2px solid var(--ink);
+  border-radius: 43% 47% 42% 46%;
+  background: var(--coral);
+  box-shadow: inset 0 -7px 0 rgba(166,35,29,.15), 4px 5px 0 var(--ink);
+  animation: bootBob 1.25s ease-in-out infinite;
+}
+.boot-face i {
+  position: absolute;
+  top: 19px;
+  width: 10px;
+  height: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.boot-face i:first-child { left: 22px; }
+.boot-face i:nth-child(2) { right: 22px; }
+.boot-face i::after { content: ""; position: absolute; top: 4px; left: 3px; width: 3px; height: 4px; border-radius: 50%; background: var(--ink); }
+.boot-face b { position: absolute; left: 50%; bottom: 14px; width: 18px; height: 8px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 50% 50%; transform: translateX(-50%); }
+.boot-kicker { color: var(--teal); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.boot-card h2 { margin: 7px 0 6px; font-family: var(--font-display); font-size: clamp(27px, 7vw, 38px); line-height: 1.1; }
+.boot-card > p { min-height: 24px; margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+.boot-track { height: 13px; margin-top: 21px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(24,42,49,.06); }
+.boot-track i { display: block; width: 0; height: 100%; border-right: 1.5px solid var(--ink); border-radius: inherit; background: repeating-linear-gradient(135deg, var(--coral) 0 10px, var(--yellow) 10px 20px); transition: width .1s linear; }
+.boot-meta { margin-top: 6px; display: flex; justify-content: space-between; gap: 12px; color: var(--ink-soft); font-size: 8px; font-weight: 700; }
+.boot-meta b { color: var(--ink); font-family: var(--font-display); font-size: 10px; }
+.boot-card > small { display: block; margin-top: 18px; padding-top: 13px; color: rgba(24,42,49,.52); border-top: 1px dashed var(--line); font-size: 9px; }
 
 .ambient {
   position: fixed;
@@ -131,7 +217,7 @@ a { color: inherit; }
   letter-spacing: .03em;
 }
 .top-actions { display: flex; align-items: center; gap: 10px; }
-.live-pill, .sound-toggle {
+.live-pill, .sound-toggle, .motion-toggle {
   height: 40px;
   display: inline-flex;
   align-items: center;
@@ -154,7 +240,7 @@ a { color: inherit; }
   box-shadow: 0 0 0 5px rgba(67,184,111,.13);
   animation: livePulse 1.8s ease-in-out infinite;
 }
-.sound-toggle {
+.sound-toggle, .motion-toggle {
   gap: 7px;
   min-width: 105px;
   padding: 0 14px;
@@ -165,11 +251,15 @@ a { color: inherit; }
   cursor: pointer;
   transition: transform .16s ease, box-shadow .16s ease, background .2s ease;
 }
-.sound-toggle:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
-.sound-toggle:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+.sound-toggle:hover, .motion-toggle:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+.sound-toggle:active, .motion-toggle:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
 .sound-toggle.muted { background: rgba(255,255,255,.35); border-color: rgba(24,42,49,.38); box-shadow: none; }
 .sound-icon { font-size: 17px; font-weight: 700; }
 .sound-toggle.muted .sound-icon { text-decoration: line-through; }
+.motion-toggle { min-width: 116px; background: rgba(255,255,255,.42); }
+.motion-toggle.active { color: var(--cream); background: var(--purple); }
+.motion-toggle.active .motion-icon { animation: motionIconShake 1.2s ease-in-out infinite; }
+.motion-icon { display: inline-block; font-size: 19px; font-weight: 900; }
 
 /* ——— মূল বিন্যাস ——— */
 main {
@@ -463,6 +553,7 @@ main {
 .overthink-button.pressed { animation: buttonSquash .56s cubic-bezier(.18,.9,.25,1.15); }
 .overthink-button.wobble { animation: buttonWobble .6s ease; }
 .overthink-button.dizzy { animation: dizzyButton 1s ease-in-out infinite; }
+.overthink-button.phone-tossed { animation: phoneToss .78s cubic-bezier(.18,.8,.25,1); }
 .overthink-button.smug { background: linear-gradient(150deg, #f0bd42, var(--yellow)); }
 .overthink-button.calm { background: linear-gradient(150deg, #a8e9cd, var(--mint)); }
 .overthink-button.mad { background: linear-gradient(150deg, #917ff0, var(--purple)); }
@@ -802,6 +893,56 @@ main {
 .heckler small { display: block; color: var(--yellow); font-size: 8px; font-weight: 800; }
 .heckler strong { display: block; margin-top: 2px; font-size: 10px; line-height: 1.3; }
 
+/* ——— ফোন ঝাঁকানোর আমন্ত্রণ ——— */
+.motion-invite {
+  position: fixed;
+  z-index: 260;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: min(610px, calc(100% - 30px));
+  padding: 16px 18px 16px 14px;
+  display: grid;
+  grid-template-columns: 94px 1fr;
+  align-items: center;
+  gap: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 9px 10px 0 var(--ink), 0 30px 80px rgba(24,42,49,.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 40px) rotate(1.5deg) scale(.92);
+  transition: opacity .3s ease, visibility .3s ease, transform .52s cubic-bezier(.2,1.2,.3,1);
+}
+.motion-invite.show { opacity: 1; visibility: visible; transform: translate(-50%,0) rotate(-.5deg) scale(1); }
+.motion-phone {
+  position: relative;
+  width: 68px;
+  height: 104px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--purple);
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: invitePhoneShake 1.6s ease-in-out infinite;
+}
+.motion-phone::before { content: ""; position: absolute; top: 7px; left: 50%; width: 20px; height: 3px; border-radius: 3px; background: var(--ink); transform: translateX(-50%); }
+.motion-phone span { width: 42px; height: 42px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--coral); font-size: 23px; }
+.motion-phone i { position: absolute; top: 35%; width: 16px; height: 2px; background: var(--coral); }
+.motion-phone i:nth-of-type(1) { left: -24px; transform: rotate(15deg); }
+.motion-phone i:nth-of-type(2) { right: -24px; transform: rotate(-15deg); }
+.motion-invite-copy > small { color: var(--teal); font-size: 8px; font-weight: 900; letter-spacing: .1em; }
+.motion-invite h2 { margin: 3px 0 3px; font-family: var(--font-display); font-size: 19px; line-height: 1.2; }
+.motion-invite p { margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.4; }
+.motion-invite-copy > div { margin-top: 10px; display: flex; gap: 8px; }
+.motion-invite button { min-height: 37px; padding: 7px 12px; border: 1.5px solid var(--ink); border-radius: 10px; font-size: 10px; font-weight: 700; cursor: pointer; }
+.enable-motion { color: var(--cream); background: var(--ink); box-shadow: 2px 2px 0 var(--coral); }
+.dismiss-motion { color: var(--ink); background: transparent; }
+.motion-invite button:hover { transform: translateY(-1px); }
+.motion-invite button:active { transform: translateY(1px); box-shadow: none; }
+
 /* ——— আজব অর্জন ও হাসির বৃষ্টি ——— */
 .achievement {
   position: fixed;
@@ -1138,7 +1279,7 @@ main {
   font-size: 10px;
   text-align: center;
 }
-.report-evidence span { padding: 0 8px; border-right: 1px solid var(--line); }
+.report-evidence span { flex: 1; padding: 0 8px; border-right: 1px solid var(--line); }
 .report-evidence span:last-child { border-right: 0; }
 .report-evidence b { display: block; font-family: var(--font-display); font-size: 17px; }
 .report-verdict { margin: 14px 0 0; font-size: 12px; font-weight: 600; line-height: 1.45; text-align: center; }
@@ -1215,6 +1356,10 @@ main {
 .site-footer a { color: var(--ink); font-weight: 700; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* ——— অ্যানিমেশন ——— */
+@keyframes bootBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes motionIconShake { 0%,70%,100% { transform: rotate(0); } 78% { transform: rotate(-18deg) translateX(-2px); } 86% { transform: rotate(16deg) translateX(2px); } 94% { transform: rotate(-8deg); } }
+@keyframes invitePhoneShake { 0%,70%,100% { transform: rotate(0); } 76% { transform: rotate(-8deg) translateX(-4px); } 83% { transform: rotate(8deg) translateX(4px); } 90% { transform: rotate(-5deg); } 96% { transform: rotate(3deg); } }
+@keyframes phoneToss { 0%,100% { transform: translate(0,0) rotate(0) scale(1); } 15% { transform: translate(-10px,-4px) rotate(-8deg) scale(1.04); } 30% { transform: translate(9px,5px) rotate(9deg) scale(.96); } 46% { transform: translate(-7px,3px) rotate(-6deg) scale(1.03); } 62% { transform: translate(6px,-3px) rotate(5deg); } 78% { transform: translate(-3px,1px) rotate(-2deg); } }
 @keyframes livePulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .6; } }
 @keyframes cardPop { 0%,100% { transform: rotate(0); } 35% { transform: rotate(-2deg) scale(1.03); } 65% { transform: rotate(1deg); } }
 @keyframes statBump { 0%,100% { transform: scale(1); } 50% { color: var(--coral); transform: scale(1.35) rotate(-5deg); } }
@@ -1274,8 +1419,8 @@ main {
   .brand-mark span { top: 9px; }
   .brand-mark span:first-child { left: 9px; }
   .brand-mark span:nth-child(2) { right: 9px; }
-  .sound-toggle { min-width: 44px; width: 44px; height: 38px; padding: 0; }
-  .sound-toggle #soundText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .sound-toggle, .motion-toggle { min-width: 42px; width: 42px; height: 38px; padding: 0; }
+  .sound-toggle #soundText, .motion-toggle #motionText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
   main { width: calc(100% - 24px); margin-top: 28px; }
   .hero-copy h1 { font-size: clamp(38px, 12.8vw, 58px); letter-spacing: -.065em; }
   .hero-copy p { font-size: 15px; }
@@ -1310,6 +1455,16 @@ main {
   .heckler { top: 152px; right: 12px; width: 174px; min-width: 0; padding: 8px; }
   .heckler-icon { width: 30px; height: 30px; flex-basis: 30px; font-size: 16px; }
   .heckler strong { font-size: 9px; }
+  .motion-invite { grid-template-columns: 62px 1fr; gap: 11px; padding: 13px 12px 13px 10px; }
+  .motion-phone { width: 50px; height: 78px; border-radius: 13px; }
+  .motion-phone span { width: 33px; height: 33px; font-size: 18px; }
+  .motion-phone i { width: 11px; }
+  .motion-phone i:nth-of-type(1) { left: -16px; }
+  .motion-phone i:nth-of-type(2) { right: -16px; }
+  .motion-invite h2 { font-size: 14px; }
+  .motion-invite p { font-size: 9px; }
+  .motion-invite-copy > div { margin-top: 7px; gap: 6px; }
+  .motion-invite button { min-height: 34px; padding: 6px 8px; font-size: 8px; }
   .achievement { right: 12px; bottom: max(82px, calc(env(safe-area-inset-bottom) + 68px)); width: calc(100% - 24px); min-height: 74px; padding: 10px 12px 9px 10px; }
   .achievement-icon { width: 44px; height: 44px; flex-basis: 44px; font-size: 22px; }
   .achievement strong { font-size: 13px; }
@@ -1342,8 +1497,9 @@ main {
   .playfield { min-height: 480px; }
   .mood-card { grid-template-columns: 110px 1fr; }
   .mood-scale { display: none; }
-  .report-evidence { font-size: 9px; }
-  .report-evidence span { padding: 0 4px; }
+  .report-evidence { font-size: 8px; }
+  .report-evidence span { padding: 0 3px; }
+  .report-evidence b { font-size: 15px; }
 }
 
 @media (max-width: 350px) {
