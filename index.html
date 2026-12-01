@@ -12,7 +12,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@700;800;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-loading">
+  <div class="boot-loader" id="bootLoader" role="status" aria-live="polite" aria-label="খেলা প্রস্তুত হচ্ছে">
+    <div class="boot-card">
+      <div class="boot-face" aria-hidden="true"><i></i><i></i><b></b></div>
+      <span class="boot-kicker">চাপ-বিরোধী সিস্টেম চালু হচ্ছে</span>
+      <h2>ভাই, একটু দাঁড়া…</h2>
+      <p id="loadingText">আত্মনিয়ন্ত্রণ খোঁজা হচ্ছে…</p>
+      <div class="boot-track" aria-hidden="true"><i id="loadingBar"></i></div>
+      <div class="boot-meta"><span>অতি জরুরি লোডিং</span><b id="loadingPercent">০%</b></div>
+      <small>বাটন এখনো তৈরি হয়নি—তবু চাপার চেষ্টা করিস না।</small>
+    </div>
+  </div>
+
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
   <div class="noise" aria-hidden="true"></div>
@@ -29,6 +41,10 @@
     </a>
     <div class="top-actions">
       <span class="live-pill"><i aria-hidden="true"></i> পরীক্ষা চলছে</span>
+      <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false" aria-label="ফোন ঝাঁকানো মোড চালু করুন">
+        <span class="motion-icon" aria-hidden="true">〰</span>
+        <span id="motionText">ঝাঁকুনি বন্ধ</span>
+      </button>
       <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="শব্দ বন্ধ করুন">
         <span class="sound-icon" aria-hidden="true">♪</span>
         <span id="soundText">শব্দ চালু</span>
@@ -150,6 +166,19 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite">ওখানে কিছুই ছিল না। তবু চাপ দিলেন। বাহ।</div>
 
+  <section class="motion-invite" id="motionInvite" aria-hidden="true" aria-labelledby="motionInviteTitle">
+    <div class="motion-phone" aria-hidden="true"><span>☻</span><i></i><i></i></div>
+    <div class="motion-invite-copy">
+      <small>নতুন হাসির অস্ত্র পাওয়া গেছে</small>
+      <h2 id="motionInviteTitle">ফোন ঝাঁকিয়ে বাটনকে ভয় দেখাবি?</h2>
+      <p>আলতো ঝাঁকালেই বাটন নড়বে, মাথা ঘুরবে আর তোকে বাংলা ভাষায় অভিযোগ করবে।</p>
+      <div>
+        <button class="enable-motion" id="enableMotion" type="button">হ্যাঁ, ঝাঁকুনি চালু কর</button>
+        <button class="dismiss-motion" id="dismissMotion" type="button">এখন না, ভাই</button>
+      </div>
+    </div>
+  </section>
+
   <div class="achievement" id="achievement" role="status" aria-live="polite">
     <span class="achievement-icon" id="achievementIcon" aria-hidden="true">🏅</span>
     <div><small>আজব অর্জন আনলক</small><strong id="achievementTitle">প্রতিশ্রুতি ভঙ্গ—ব্রোঞ্জ</strong><p id="achievementText">“চাপ দেব না” কথাটি তিন ক্লিক টিকেছে।</p></div>
@@ -221,6 +250,7 @@
         <span><b id="finalClicks">০</b> বার চাপ</span>
         <span><b id="finalMisses">০</b> বার বাতাসে টোকা</span>
         <span><b id="finalHesitations">০</b> বার গভীর ভাব</span>
+        <span><b id="finalShakes">০</b> বার ফোন ঝাঁকি</span>
       </div>
 
       <p class="report-verdict" id="reportVerdict">রায়: বাটন জিতেছে। আপনি অবশ্য বলবেন, “আমি ইচ্ছা করেই হেরেছি।”</p>
@@ -249,5 +279,5 @@
   </footer>
 
   <script src="game.js" defer></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6320d0428a1085f',t:'MTc5NjEyNzY3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6320d0428a1085f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63236e91cdbc9c9',t:'MTc5NjEyOTM5NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63236e91cdbc9c9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
