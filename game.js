@@ -6,8 +6,6 @@
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const bn = (value) => String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[digit]);
 
-  const GAME_NAME = "চাপ নিস না ভাই";
-
   const ui = {
     playfield: $("#playfield"),
     mainButton: $("#mainButton"),
@@ -23,6 +21,9 @@
     moodCard: $("#moodCard"),
     moodLabel: $("#moodLabel"),
     moodSegments: $$(".mood-track i"),
+    conscienceCard: $("#conscienceCard"),
+    conscienceText: $("#conscienceText"),
+    conscienceState: $("#conscienceState"),
     scanner: $("#scanner"),
     scanBar: $("#scanBar"),
     scanPercent: $("#scanPercent"),
@@ -30,18 +31,33 @@
     decoyLayer: $("#decoyLayer"),
     particleLayer: $("#particleLayer"),
     pointerNudge: $("#pointerNudge"),
+    undoBait: $("#undoBait"),
+    undoTitle: $("#undoTitle"),
+    undoHint: $("#undoHint"),
+    fingerAlibi: $("#fingerAlibi"),
+    alibiText: $("#alibiText"),
+    heckler: $("#heckler"),
+    hecklerIcon: $("#hecklerIcon"),
+    hecklerName: $("#hecklerName"),
+    hecklerText: $("#hecklerText"),
     fakeAlert: $("#fakeAlert"),
     alertKicker: $("#alertKicker"),
     alertText: $("#alertText"),
     alertIcon: $("#alertIcon"),
     alertClose: $("#alertClose"),
     toast: $("#toast"),
+    achievement: $("#achievement"),
+    achievementIcon: $("#achievementIcon"),
+    achievementTitle: $("#achievementTitle"),
+    achievementText: $("#achievementText"),
+    joyLayer: $("#joyLayer"),
     crackOverlay: $("#crackOverlay"),
     soundToggle: $("#soundToggle"),
     soundText: $("#soundText"),
     reportOverlay: $("#reportOverlay"),
     reportCard: $("#reportCard"),
     reportSerial: $("#reportSerial"),
+    personalityBlock: $(".personality-block"),
     personalityTitle: $("#personalityTitle"),
     personalityRoast: $("#personalityRoast"),
     curiosityValue: $("#curiosityValue"),
@@ -56,6 +72,8 @@
     finalMisses: $("#finalMisses"),
     finalHesitations: $("#finalHesitations"),
     reportVerdict: $("#reportVerdict"),
+    prescriptionText: $("#prescriptionText"),
+    extraRoastButton: $("#extraRoastButton"),
     replayButton: $("#replayButton"),
     copyButton: $("#copyButton")
   };
@@ -66,7 +84,7 @@
     3: { number: "০৩", name: "ভুয়া বৈজ্ঞানিক নাটক" },
     4: { number: "০৪", name: "আচরণ ধরে ফেলেছি" },
     5: { number: "০৫", name: "সন্দেহজনক শান্তি" },
-    6: { number: "০৬", name: "ওভারথিংকার রিপোর্ট" }
+    6: { number: "০৬", name: "চাপ-নিস-না রিপোর্ট" }
   };
 
   const missLines = [
@@ -74,9 +92,7 @@
     "বাতাসকে চাপ দিয়ে লাভ নেই, সে আগেই চাপে আছে।",
     "নিশানা এমন হলে মশারাও আপনাকে ভয় পাবে না।",
     "বাটন একদিকে, আপনার আত্মবিশ্বাস আরেকদিকে।",
-    "এটাও কি ‘ইচ্ছা করে’ মিস? অবশ্যই, অবশ্যই।",
-    "আঙুল কি নেটওয়ার্ক খুঁজছে? এখানে ওয়াইফাই নেই।",
-    "ফোনের চার্জ কমে গেলে নিশানা এমনই হয়, তাই না?"
+    "এটাও কি ‘ইচ্ছা করে’ মিস? অবশ্যই, অবশ্যই।"
   ];
 
   const decoyTexts = [
@@ -87,9 +103,39 @@
     "আসলটা ওইদিকে →",
     "না, এইদিকেও না",
     "টিপে লাভ কী?",
-    "বাটন সেজে বসে আছি",
-    "ক্রেডিট কার্ড লাগবে না",
-    "আমিও ওভারথিংক করি"
+    "বাটন সেজে বসে আছি"
+  ];
+
+  const alibis = [
+    "আমি নির্দোষ। এখনো।",
+    "স্ক্রিনটাই হঠাৎ হাতের নিচে এসেছিল।",
+    "প্রথমটা গুনেছে কি না, শুধু সেটাই দেখলাম।",
+    "তিনবার না চাপলে গবেষণা অসম্পূর্ণ থাকে।",
+    "বাটনই আমার দিকে দৌড়ে এসেছিল।",
+    "আমি পালাইনি—ওইটা চাপা পড়েছে।",
+    "স্ক্রিন কাত ছিল, আঙুল একদম সোজা।",
+    "স্ক্যানটা বাটনই শুরু করেছে, আমি না।",
+    "ওর আত্মসম্মান এত নরম জানতাম না।",
+    "ধৈর্য চার্জে দিয়েছি; রসিদ পরে দেব।",
+    "আসল-নকল সবারই সমান চাপ পাওয়ার অধিকার আছে।",
+    "এটা ব্যক্তিগত না—আঙুলের পেশাগত দায়িত্ব।",
+    "প্রমাণ আছে, কিন্তু প্রমাণটাই একটু ফেটে গেছে।",
+    "আমি শান্ত; বাটনটাই অতিরিক্ত ভদ্র হচ্ছে।",
+    "শেষবার কথাটা বাটন বলেছে, আমি না।",
+    "রিপোর্ট না এলে এত চাপ সব বৃথা যেত!"
+  ];
+
+  const impactWords = ["টুপ!", "ধপ!", "উফ্!", "আবার?!", "ইশ্!", "ঠুস্!", "ও মা!", "এই যে!"];
+
+  const bonusRoasts = [
+    "আপনার আত্মনিয়ন্ত্রণ ওয়াইফাই সিগন্যালের মতো—আইকন আছে, কাজ নেই।",
+    "আপনি নিষেধ মানেন। শুধু উল্টো দিক থেকে পড়েন।",
+    "আপনার আঙুল স্বাধীনচেতা; মালিকের কথা শোনাকে সে ঔপনিবেশিকতা ভাবে।",
+    "ধৈর্য ছিল, তবে সে অন্য ট্যাবে লগইন করেছিল।",
+    "আপনার প্ল্যান পরিষ্কার: আগে চাপি, পরে নৈতিকতা আপডেট করি।",
+    "কৌতূহল এমন যে ‘বিপদ’ লেখা দরজায়ও আগে নক করে জিজ্ঞেস করবেন—ভেতরে কে?",
+    "বাটনকে হারাতে এসে আপনি নিজের আঙুলের কাছেই নির্বাচনে হেরেছেন।",
+    "নিজেকে আটকাতে পারেননি, কিন্তু রিপোর্টটা কপি করবেন—অগ্রাধিকার একদম পরিষ্কার।"
   ];
 
   const state = {
@@ -107,6 +153,10 @@
     recentClicks: [],
     dodgeCount: 0,
     lastDodgeAt: 0,
+    undoAttempts: 0,
+    roastIndex: -1,
+    hiddenAt: 0,
+    achievements: new Set(),
     soundEnabled: true,
     ended: false,
     report: null
@@ -115,6 +165,8 @@
   const timers = new Set();
   let toastTimer = 0;
   let alertTimer = 0;
+  let achievementTimer = 0;
+  let hecklerTimer = 0;
   let scanTimer = 0;
 
   function later(callback, delay) {
@@ -131,6 +183,8 @@
     timers.clear();
     window.clearTimeout(toastTimer);
     window.clearTimeout(alertTimer);
+    window.clearTimeout(achievementTimer);
+    window.clearTimeout(hecklerTimer);
     window.clearInterval(scanTimer);
   }
 
@@ -182,6 +236,25 @@
     chime() {
       [0, .09, .18].forEach((when, index) => {
         this.tone({ frequency: [523, 659, 784][index], endFrequency: [528, 664, 790][index], duration: .55, type: "sine", volume: .045, when });
+      });
+    }
+
+    giggle() {
+      [0, .07, .14, .24].forEach((when, index) => {
+        this.tone({
+          frequency: [540, 720, 610, 840][index],
+          endFrequency: [680, 880, 760, 980][index],
+          duration: .11,
+          type: "triangle",
+          volume: .035,
+          when
+        });
+      });
+    }
+
+    fanfare() {
+      [0, .1, .2, .3].forEach((when, index) => {
+        this.tone({ frequency: [392, 523, 659, 784][index], endFrequency: [398, 529, 665, 790][index], duration: .42, type: "triangle", volume: .045, when });
       });
     }
 
@@ -252,6 +325,32 @@
     });
   }
 
+  function setConscience(text, status = "online", statusLabel = "অনলাইন") {
+    ui.conscienceText.textContent = text;
+    ui.conscienceCard.dataset.status = status;
+    const dot = document.createElement("i");
+    ui.conscienceState.replaceChildren(dot, document.createTextNode(` ${statusLabel}`));
+    retrigger(ui.conscienceCard, "pop", 520);
+  }
+
+  function updateConscience(clicks) {
+    if (clicks <= 0) {
+      setConscience("অনলাইনে আছে—উত্তর দিচ্ছে না", "online", "অনলাইন");
+    } else if (clicks <= 2) {
+      setConscience("‘ভাই, থাম’ লিখছে… আবার মুছে দিচ্ছে", "typing", "টাইপ করছে…");
+    } else if (clicks <= 5) {
+      setConscience("আপনার সিদ্ধান্ত দেখে নীল টিকও দিতে ভয় পাচ্ছে", "typing", "দেখেছে");
+    } else if (clicks <= 8) {
+      setConscience("শেষ দেখা: আপনার আগের ক্লিকের ঠিক আগে", "muted", "চুপ করে আছে");
+    } else if (clicks <= 11) {
+      setConscience("আপনাকে এক বছরের জন্য মিউট করেছে", "muted", "মিউট করা");
+    } else if (clicks <= 14) {
+      setConscience("গ্রুপ ছেড়ে নতুন জীবন শুরু করেছে", "offline", "অফলাইন");
+    } else {
+      setConscience("নম্বর বদলে ফেলেছে। যোগাযোগের চেষ্টা বৃথা।", "offline", "চিরতরে অফলাইন");
+    }
+  }
+
   function setStage(stage) {
     if (state.stage === stage && stage !== 1) return;
     state.stage = stage;
@@ -278,6 +377,99 @@
     ui.fakeAlert.classList.add("show");
     audio.warning();
     alertTimer = window.setTimeout(() => ui.fakeAlert.classList.remove("show"), 3600);
+  }
+
+  function setAlibi(text) {
+    ui.alibiText.textContent = text;
+    retrigger(ui.fingerAlibi, "pop", 520);
+  }
+
+  function impactWord(clientX, clientY, text) {
+    const fieldRect = ui.playfield.getBoundingClientRect();
+    const word = document.createElement("span");
+    word.className = "impact-word";
+    word.textContent = text || impactWords[(state.clicks - 1) % impactWords.length];
+    word.style.left = `${clientX ? clientX - fieldRect.left : fieldRect.width / 2}px`;
+    word.style.top = `${clientY ? clientY - fieldRect.top : fieldRect.height / 2}px`;
+    word.style.setProperty("--impact-rotate", `${-13 + Math.random() * 18}deg`);
+    ui.particleLayer.appendChild(word);
+    later(() => word.remove(), 780);
+  }
+
+  function emojiRain(amount = 12) {
+    const emojis = ["✨", "😂", "🎉", "🤭", "⭐", "🙈", "🎊"];
+    for (let i = 0; i < amount; i += 1) {
+      const emoji = document.createElement("span");
+      emoji.className = "joy-emoji";
+      emoji.textContent = emojis[i % emojis.length];
+      emoji.style.left = `${4 + Math.random() * 92}%`;
+      emoji.style.setProperty("--joy-x", `${-70 + Math.random() * 140}px`);
+      emoji.style.setProperty("--joy-spin", `${160 + Math.random() * 560}deg`);
+      emoji.style.setProperty("--joy-duration", `${1.25 + Math.random() * .85}s`);
+      emoji.style.animationDelay = `${Math.random() * .28}s`;
+      ui.joyLayer.appendChild(emoji);
+      later(() => emoji.remove(), 2500);
+    }
+  }
+
+  function showAchievement(id, icon, title, text) {
+    if (state.achievements.has(id)) return;
+    state.achievements.add(id);
+    window.clearTimeout(achievementTimer);
+    ui.achievementIcon.textContent = icon;
+    ui.achievementTitle.textContent = title;
+    ui.achievementText.textContent = text;
+    ui.achievement.classList.add("show");
+    audio.fanfare();
+    emojiRain(id === "final" ? 22 : 11);
+    achievementTimer = window.setTimeout(() => ui.achievement.classList.remove("show"), 3900);
+  }
+
+  function showHeckler(icon, name, text, duration = 3200) {
+    window.clearTimeout(hecklerTimer);
+    ui.hecklerIcon.textContent = icon;
+    ui.hecklerName.textContent = name;
+    ui.hecklerText.textContent = text;
+    ui.heckler.setAttribute("aria-hidden", "false");
+    ui.heckler.classList.add("show");
+    audio.giggle();
+    hecklerTimer = window.setTimeout(() => {
+      ui.heckler.classList.remove("show");
+      ui.heckler.setAttribute("aria-hidden", "true");
+    }, duration);
+  }
+
+  function hideUndoBait() {
+    ui.undoBait.classList.remove("show");
+  }
+
+  function handleFakeUndo(event) {
+    event.stopPropagation();
+    if (state.ended || !ui.undoBait.classList.contains("show")) return;
+    state.undoAttempts += 1;
+    state.lastActionAt = Date.now();
+    ui.undoTitle.textContent = state.undoAttempts > 1 ? "আবারও আপিল খারিজ" : "আপিল খারিজ!";
+    ui.undoHint.textContent = "ক্লিক ফেরত অযোগ্য";
+    retrigger(ui.undoBait, "denied", 620);
+    audio.warning();
+    setAlibi("আমি মুছতে চাইনি—শুধু ইতিহাসের সঙ্গে আলোচনা করছিলাম।");
+    setConscience("আপিল দেখে হেসে অফলাইনে চলে গেছে", "offline", "হাসছে…");
+    showToast("না ভাই, জীবন এত সহজ না—ক্লিকের স্ক্রিনশট আগেই নেওয়া হয়েছে।", 3200);
+    showHeckler("🧾", "ক্লিক হিসাবরক্ষক", "ক্লিক একবার গেলে ফেরে না। শুধু লজ্জা সুদে-আসলে বাড়ে।");
+    showAchievement("undo", "↶", "ইতিহাস মুছতে চাইলেন", "অতীত বদলায়নি। তবে চেষ্টাটা রেকর্ডে আরও সুন্দর করে লেখা হলো।");
+    later(hideUndoBait, 1700);
+  }
+
+  function cycleExtraRoast() {
+    if (!state.report) return;
+    state.roastIndex = (state.roastIndex + 1) % bonusRoasts.length;
+    const roast = bonusRoasts[state.roastIndex];
+    state.report.roast = roast;
+    ui.personalityRoast.textContent = `“${roast}”`;
+    retrigger(ui.personalityBlock, "roasted", 500);
+    audio.giggle();
+    ui.extraRoastButton.textContent = state.roastIndex === bonusRoasts.length - 1 ? "↻ আবার প্রথমটা" : "↻ আরেকটা রোস্ট";
+    showToast("গরম গরম নতুন রোস্ট পরিবেশন করা হলো। আত্মসম্মান পাশে রাখুন।");
   }
 
   function burst(clientX, clientY, amount = 9) {
@@ -341,7 +533,6 @@
       "আপনার ধৈর্যশক্তি মাইক্রোস্কোপ দিয়ে খোঁজা হচ্ছে…",
       "আত্মনিয়ন্ত্রণের নমুনা পাওয়া যায়নি। আবার খুঁজছি…",
       "কৌতূহল অস্বাভাবিক রকম নড়াচড়া করছে…",
-      "‘একটু দেখে নিই’ রোগের লক্ষণ ১০০% পজিটিভ!",
       "ফলাফল দেখে যন্ত্র নিজেই একটু লজ্জা পেয়েছে।"
     ];
     let progress = 0;
@@ -349,12 +540,12 @@
       progress = Math.min(100, progress + 3 + Math.floor(Math.random() * 7));
       ui.scanBar.style.width = `${progress}%`;
       ui.scanPercent.textContent = `${bn(progress)}%`;
-      ui.scanText.textContent = lines[Math.min(lines.length - 1, Math.floor(progress / 22))];
+      ui.scanText.textContent = lines[Math.min(3, Math.floor(progress / 26))];
       if (progress >= 100) {
         window.clearInterval(scanTimer);
         later(() => {
           ui.scanner.classList.remove("show");
-          say("স্ক্যান শেষ: আপনি নিষেধকে চ্যালেঞ্জ হিসেবে নেন।", "yell");
+          say("স্ক্যান শেষ: আপনি নিষেধকে পরামর্শ হিসেবে নেন।", "yell");
           audio.chime();
         }, 520);
       }
@@ -397,12 +588,15 @@
     updateCounter(ui.missCount, state.misses);
     audio.squeak();
     burst(event.clientX, event.clientY, 6);
+    impactWord(event.clientX, event.clientY, "নকল!");
+    setAlibi("নকল জানলে চাপতাম না… সম্ভবত।");
+    setConscience("নকলটাও চাপতে দেখে পদত্যাগপত্র লিখছে", "offline", "হাল ছেড়েছে");
+    showAchievement("decoy", "🎭", "নকলকেও সমান সুযোগ", "আসল বাটন ছেড়ে নকলটাকেও চাপ দিলেন। মহানুভবতা সন্দেহজনক।");
     const replies = [
       "বলেছিলাম নকল! বিশ্বাসেরও একটা সীমা আছে।",
       "ভুল বাটন। তবে আত্মবিশ্বাসটা দারুণ ছিল।",
       "এই চাপটি আপনার রেকর্ডে বিব্রতকরভাবে যোগ হলো।",
-      "নকলও ছাড়লেন না! কৌতূহল বেশ স্বাস্থ্যবান।",
-      "নকল বাটনে চাপ দিয়েও খুশি? সংযমের জয় হোক!"
+      "নকলও ছাড়লেন না! কৌতূহল বেশ স্বাস্থ্যবান।"
     ];
     showToast(replies[index % replies.length]);
     button.textContent = index % 2 ? "হা হা, ধরা!" : "ফাঁদে পড়েছেন!";
@@ -418,7 +612,7 @@
       state.rageBursts += 1;
       state.lastRageAlertAt = now;
       showAlert("এত দ্রুত চাপলে বাটন নয়, আপনার ধৈর্যই ভেঙে যাবে!", "রাগী আঙুল শনাক্ত", "⚡");
-      say("ওহো! আঙুলে কি টার্বো লাগিয়েছেন, নাকি চা খেতে ভুলে গেছেন?", "yell");
+      say("ওহো! আঙুলে কি টার্বো লাগিয়েছেন?", "yell");
       crackScreen();
     }
   }
@@ -445,13 +639,15 @@
       ui.pointerNudge.classList.add("show");
       later(() => ui.pointerNudge.classList.remove("show"), 2600);
     } else if (click === 2) {
-      say("নিষেধ শুনলেই হাত নিশপিশ করে, তাই না? ‘চাপ নিস না ভাই’ বললে ডাবল লাগে!");
+      say("নিষেধ শুনলেই হাত নিশপিশ করে, তাই না?");
       setFace("annoyed");
       setMood(1, "শান্ত থাকার অভিনয় 🙂");
+      showHeckler("🫖", "পাড়ার আন্টি", "বাটন চাপার সময় আছে—চা খাওয়ার সময় নেই? সবই কিন্তু দেখছি।");
     } else if (click === 3) {
       say("তিনবার হলো। এখন ‘ভুলে লেগেছে’ বলবেন?", "yell");
       setLabel("শেষবার বলছি: না");
       setMood(2, "বিরক্ত 😒");
+      showAchievement("promise", "🏅", "প্রতিশ্রুতি ভঙ্গ—ব্রোঞ্জ", "‘চাপ দেব না’ কথাটি পুরো তিন ক্লিক টিকেছে। বাহ, স্থায়িত্ব!");
       shake();
     } else if (click === 4) {
       setStage(2);
@@ -459,10 +655,12 @@
       setLabel("এটা আসল বাটন না");
       ui.buttonHome.classList.add("tiny");
       setFace("smug-face");
+      ui.undoBait.classList.add("show");
       moveButton(true);
     } else if (click === 5) {
       say("এই ক্লিক ধরা হয়নি। নিয়মটা আমি এখনই বানালাম।");
       setLabel("ক্লিক বাতিল ✓");
+      showHeckler("📶", "ওয়াইফাই রাউটার", "পরে ল্যাগের দোষ আমার ঘাড়ে দিও না। ক্লিকগুলো একদম পরিষ্কার দেখেছি।");
       moveButton(true);
     } else if (click === 6) {
       say("আমি পালাইনি। আপনার স্ক্রিনটাই সরে গেছে।", "yell");
@@ -472,6 +670,7 @@
       moveButton();
     } else if (click === 7) {
       setStage(3);
+      hideUndoBait();
       ui.buttonHome.classList.remove("tiny");
       centerButton();
       setLabel("স্ক্যান করতে চাপুন");
@@ -480,15 +679,20 @@
       ui.playfield.style.setProperty("--field-tilt", "0deg");
       say("একটু থামুন—আপনার রিপোর্টে অস্বাভাবিক কৌতূহল।");
       runDiagnostic();
+      showAchievement("scan", "🔬", "নিজেকে স্ক্যান করালেন", "ফল আগে থেকেই জানা ছিল। যন্ত্রটাকে শুধু ব্যস্ত রাখা হলো।");
     } else if (click === 8) {
       say("বাটনেরও অনুভূতি আছে। তবে নাটক একটু বেশি আছে।");
       setLabel("আত্মসম্মান: ১২%");
       showAlert("বাটনটির আত্মসম্মানে আঘাত লেগেছে!", "নাটকীয় সতর্কতা", "☹");
+      showHeckler("⚖", "বাটনের উকিল", "আমার মক্কেল নাটক করছে—তবু ক্ষতিপূরণ হিসেবে এক কাপ চা চাই।");
       shake();
     } else if (click === 9) {
-      say("আপনার ধৈর্য পাওয়া যায়নি। সম্ভবত চার্জে দিয়েছেন? নাকি লোডশেডিংয়ে আটকে?", "yell");
-      setLabel("ধৈর্য পাওয়া যায়নি");
+      say("আপনার ধৈর্য পাওয়া যায়নি। সম্ভবত চার্জে দিয়েছেন?", "yell");
+      setLabel("ধৈর্যে অ্যালার্জি!");
       setFace("annoyed");
+      impactWord(event.clientX, event.clientY, "হ্যাঁচো!");
+      audio.squeak();
+      showHeckler("🛋️", "বাটনের থেরাপিস্ট", "ওর আগে থেকেই ট্রাস্ট ইস্যু ছিল। আজ কারণটাও হাতে-নাতে পাওয়া গেল।");
       if (state.rapidClicks > 1) crackScreen();
       else shake(true);
     } else if (click === 10) {
@@ -503,6 +707,7 @@
       say(adaptiveCallout(), state.rageBursts ? "yell" : "normal");
       setLabel("আমাকেই কেন?");
       ui.mainButton.classList.add("dizzy");
+      showHeckler("🍿", "পাশের দর্শক", "এত নকলের মধ্যেও আসল ঝামেলাটা কে—আমি বুঝে গেছি।");
       moveButton();
     } else if (click === 12) {
       const evidence = state.misses > state.hesitations
@@ -510,6 +715,7 @@
         : `থেমে ভেবেছেন ${bn(state.hesitations)} বার, তারপর একই কাজ করেছেন।`;
       say(evidence, "yell");
       setLabel("প্রমাণ সংরক্ষিত!");
+      showAchievement("self-control-call", "📞", "আত্মনিয়ন্ত্রণ কল করেছিল", "আপনি ধরেননি। তখন আঙুল খুব গুরুত্বপূর্ণ কাজে ব্যস্ত ছিল।");
       crackScreen();
     } else if (click === 13) {
       setStage(5);
@@ -521,16 +727,19 @@
       ui.playfield.style.setProperty("--field-tilt", "0deg");
       setMood(1, "অস্বাভাবিক শান্ত 😌");
       setLabel("ঠিক আছে, মিটমাট করি");
-      say("আচ্ছা, আমারই ভুল। আপনি খুবই সংযমী মানুষ। (সন্দেহজনক, তাই না?)", "whisper");
+      say("আচ্ছা, আমারই ভুল। আপনি খুবই সংযমী মানুষ।", "whisper");
+      showHeckler("🕰️", "ভবিষ্যতের আপনি", "‘শেষবার’ কথাটা বিশ্বাস করবেন না। আমি ভবিষ্যৎ থেকে বিল দিতে এসেছি।");
       audio.chime();
     } else if (click === 14) {
       say("শেষবার চাপুন। তারপর সত্যিই ছেড়ে দেব। বিশ্বাস করুন।", "whisper");
       setLabel("শেষবার—পাকা কথা");
       ui.mainButton.classList.add("smug-face");
+      showHeckler("👜", "বাটনের মা", "ওকে আর একবার চাপলে বাসায় গিয়ে সব বলে দেব। স্ক্রিনশটও নিয়েছি।");
       showToast("এখানে ‘পাকা কথা’ বলতে কাঁচা ফাঁদ বোঝানো হয়েছে।", 2600);
     } else if (click === 15) {
       state.ended = true;
       clearDecoys();
+      hideUndoBait();
       setLabel("আপনিই আসল বাটন!");
       ui.buttonHome.classList.add("huge");
       ui.mainButton.className = "overthink-button mad dizzy dizzy-face";
@@ -539,6 +748,7 @@
       burst(event.clientX, event.clientY, 20);
       crackScreen();
       showAlert("পরীক্ষা শেষ। আত্মনিয়ন্ত্রণকে ঘটনাস্থলে পাওয়া যায়নি।", "চূড়ান্ত ফলাফল", "✓");
+      showAchievement("final", "🏆", "আত্মনিয়ন্ত্রণের সাবেক মালিক", "১৫ বার চাপ দিয়ে প্রমাণ করলেন—নিষেধাজ্ঞা আসলে আপনার আমন্ত্রণপত্র।");
       later(() => {
         setStage(6);
         setLabel("রিপোর্ট বানাচ্ছি…");
@@ -562,13 +772,16 @@
     setFace("wince");
     audio.boing();
     burst(event.clientX, event.clientY, state.clicks === 15 ? 20 : 9);
+    impactWord(event.clientX, event.clientY, state.recentClicks.length >= 4 ? "ধুম!" : undefined);
+    setAlibi(alibis[Math.min(state.clicks, alibis.length - 1)]);
+    updateConscience(state.clicks);
     if (state.clicks % 3 === 0) shake();
     handleProgress(event);
   }
 
   function handleMiss(event) {
     if (state.ended || state.clicks === 0) return;
-    if (event.target.closest("#mainButton, .decoy-button, .sound-toggle")) return;
+    if (event.target.closest("#mainButton, #undoBait, .decoy-button, .sound-toggle")) return;
     state.misses += 1;
     state.lastActionAt = Date.now();
     updateCounter(ui.missCount, state.misses);
@@ -582,6 +795,12 @@
     mark.style.top = `${event.clientY - fieldRect.top}px`;
     ui.particleLayer.appendChild(mark);
     later(() => mark.remove(), 850);
+    impactWord(event.clientX, event.clientY, state.misses % 2 ? "ফাঁকা!" : "কই গেল?");
+    setAlibi("আমি বাটন চাপিনি—প্রযুক্তিগতভাবে সত্য।");
+    setConscience("লোকেশন পাঠিয়েছিল; আপনি উল্টো দিকে চাপলেন", "typing", "বিস্মিত");
+    if (state.misses === 3) {
+      showAchievement("miss-hat-trick", "🎯", "বাতাসে চাপ—হ্যাটট্রিক", "বাটন বেঁচে গেছে। আশপাশের নিরীহ জায়গাগুলো যায়নি।");
+    }
 
     showToast(missLines[(state.misses - 1) % missLines.length]);
     if (state.stage >= 4 && state.misses % 3 === 0) {
@@ -630,19 +849,19 @@
     state.lastHesitationAt = now;
     updateCounter(ui.thinkCount, state.hesitations);
     audio.squeak();
+    setAlibi("আমি চাপছি না—শুধু মানসিক প্রস্তুতির প্রস্তুতি নিচ্ছি।");
+    setConscience("‘ভেবে কী লাভ?’ লিখে তিনটি ডট পাঠিয়েছে", "typing", "টাইপ করছে…");
+    if (state.hesitations === 2) {
+      showAchievement("thinking-overtime", "🧠", "চিন্তার ওভারটাইম", "সিদ্ধান্ত ছোট ছিল। মিটিংটা আন্তর্জাতিক মানের হয়েছে।");
+    }
 
     const lines = state.clicks === 0
-      ? [
-          "এতক্ষণ তাকিয়ে আছেন কেন? বাটনটা লজ্জা পাচ্ছে।",
-          "ভাবছেন চাপবেন না? এই ভাবনাটাই প্রথম হার।",
-          "চোখ দিয়ে চাপলে কাজ হবে না ভাই, সাহস লাগবে!"
-        ]
+      ? ["এতক্ষণ তাকিয়ে আছেন কেন? বাটনটা লজ্জা পাচ্ছে।", "ভাবছেন চাপবেন না? এই ভাবনাটাই প্রথম হার।"]
       : [
           "এত ভাববেন না—এটা বিয়ে না, বাটন।",
           "মস্তিষ্কে সভা চলছে? কার্যবিবরণী পাঠাবেন।",
           "চুপচাপ তাকিয়েও কিন্তু কৌতূহল লুকানো যায় না।",
-          "এই বিরতিটাকে আমরা ‘সংযম’ না বলে ‘লোডিং’ বলছি।",
-          "এক কাপ চা খেয়ে আসবেন নাকি? বাটন এখানেই আছে।"
+          "এই বিরতিটাকে আমরা ‘সংযম’ না বলে ‘লোডিং’ বলছি।"
         ];
     say(lines[(state.hesitations - 1) % lines.length], "whisper");
     if (state.hesitations % 2 === 0) showToast("নীরব তাকিয়ে থাকাও গবেষণার ডেটা। আরাম করে তাকান।");
@@ -679,7 +898,16 @@
       verdict = "রায়: বাটন জিতেছে। পাশের নিরীহ জায়গাগুলো বিনা কারণে চাপ খেয়েছে।";
     }
 
-    return { curiosity, patience, impulse, excuse, title, roast, verdict };
+    let prescription = "‘চাপ দেব না’ বলার পর ফোনটা দুহাতে পেছনে ধরুন। প্রয়োজনে হাত দুটোকে আলাদা কক্ষে রাখুন।";
+    if (state.rageBursts || state.rapidClicks >= 5) {
+      prescription = "আঙুলটিকে পাঁচ মিনিট এয়ারপ্লেন মোডে রাখুন। চার্জার নয়—এক কাপ চা দিন।";
+    } else if (state.hesitations >= 3) {
+      prescription = "ছোট সিদ্ধান্তের আগে আন্তর্জাতিক সম্মেলন ডাকা বন্ধ করুন। চায়ের খরচ কমবে।";
+    } else if (state.misses >= 5) {
+      prescription = "চাপার আগে বাটন কোথায়—এই মৌলিক তথ্যটি চোখ দিয়ে যাচাই করুন।";
+    }
+
+    return { curiosity, patience, impulse, excuse, title, roast, verdict, prescription };
   }
 
   function buildReport() {
@@ -688,7 +916,7 @@
     const serial = (state.clicks * 37 + state.misses * 11 + state.hesitations * 19) % 1000;
     ui.reportSerial.textContent = `নং ${bn(String(serial).padStart(3, "0"))}`;
     ui.personalityTitle.textContent = report.title;
-    ui.personalityRoast.textContent = `“${report.roast.replace(/^“|”$/g, "")}”`;
+    ui.personalityRoast.textContent = `“${report.roast.replace(/^“|”$/g, "") }”`;
     ui.curiosityValue.textContent = `${bn(report.curiosity)}%`;
     ui.patienceValue.textContent = `${bn(report.patience)}%`;
     ui.impulseValue.textContent = `${bn(report.impulse)}%`;
@@ -697,6 +925,7 @@
     ui.finalMisses.textContent = bn(state.misses);
     ui.finalHesitations.textContent = bn(state.hesitations);
     ui.reportVerdict.textContent = report.verdict;
+    ui.prescriptionText.textContent = report.prescription;
   }
 
   function showReport() {
@@ -718,13 +947,16 @@
   function reportSummary() {
     const report = state.report || calculateReport();
     return [
-      `🧠 ${GAME_NAME} — ওভারথিংকার রিপোর্ট`,
+      "🧠 আমার চাপ-নিস-না রিপোর্ট",
       `উপাধি: ${report.title}`,
+      `রোস্ট: ${report.roast}`,
       `কৌতূহল মাত্রা: ${bn(report.curiosity)}%`,
       `ধৈর্য শক্তি: ${bn(report.patience)}%`,
       `হুটহাট সিদ্ধান্ত: ${bn(report.impulse)}%`,
       `চাপ: ${bn(state.clicks)} বার | মিস: ${bn(state.misses)} বার | গভীর ভাব: ${bn(state.hesitations)} বার`,
       report.verdict,
+      `ভুয়া ডাক্তারের পরামর্শ: ${report.prescription}`,
+      "ভালো খবর: হাসলে পরীক্ষায় পাস!",
       "এই মানসিক অত্যাচারের কারিগর: Rafiul Islam",
       "https://tinyurl.com/aboutrafi"
     ].join("\n");
@@ -768,6 +1000,10 @@
       recentClicks: [],
       dodgeCount: 0,
       lastDodgeAt: 0,
+      undoAttempts: 0,
+      roastIndex: -1,
+      hiddenAt: 0,
+      achievements: new Set(),
       ended: false,
       report: null
     });
@@ -776,6 +1012,14 @@
     document.body.style.overflow = "";
     ui.fakeAlert.classList.remove("show");
     ui.toast.classList.remove("show");
+    ui.achievement.classList.remove("show");
+    ui.heckler.classList.remove("show");
+    ui.heckler.setAttribute("aria-hidden", "true");
+    ui.undoBait.className = "undo-bait";
+    ui.undoTitle.textContent = "সব ক্লিক ফেরত নিন";
+    ui.undoHint.textContent = "১০০% ভুয়া সুবিধা";
+    ui.extraRoastButton.textContent = "↻ আরেকটা রোস্ট";
+    ui.joyLayer.innerHTML = "";
     ui.crackOverlay.classList.remove("show");
     ui.scanner.classList.remove("show");
     clearDecoys();
@@ -786,9 +1030,12 @@
     ui.playfield.className = "playfield";
     ui.playfield.style.setProperty("--field-tilt", "0deg");
     centerButton();
-    setLabel("এই বাটনে চাপ দেবেন না");
-    say("নিষেধটা পড়ে হাত নিশপিশ করছে, তাই না?");
+    setLabel("চাপ নিস না ভাই");
+    say("ভাই, গোল জিনিস দেখলেই চাপতে হয় নাকি?");
+    setAlibi(alibis[0]);
     setMood(1, "শান্ত 😊");
+    updateConscience(0);
+    document.title = "চাপ নিস না ভাই";
     ui.chapterNumber.textContent = chapters[1].number;
     ui.chapterName.textContent = chapters[1].name;
     ui.clickCount.textContent = "০";
@@ -823,15 +1070,39 @@
   });
   ui.playfield.addEventListener("pointermove", handlePointerMove, { passive: true });
   ui.playfield.addEventListener("pointerdown", handleMiss);
+  ui.undoBait.addEventListener("pointerdown", (event) => event.stopPropagation());
+  ui.undoBait.addEventListener("click", handleFakeUndo);
   ui.alertClose.addEventListener("click", () => ui.fakeAlert.classList.remove("show"));
   ui.soundToggle.addEventListener("click", toggleSound);
   ui.replayButton.addEventListener("click", resetGame);
   ui.copyButton.addEventListener("click", copySummary);
+  ui.extraRoastButton.addEventListener("click", cycleExtraRoast);
   window.addEventListener("resize", () => {
     if (state.stage === 2) centerButton();
   });
+  $(".brand").addEventListener("click", () => {
+    if (state.clicks > 0 && !state.ended) {
+      audio.pop();
+      showToast("লোগোকেও চাপলেন! আপনার আঙুল সত্যিই সবার সঙ্গে মিশুক।");
+      setAlibi("ওটা বাটন না জানতাম। তবু গোল ছিল।");
+    }
+  });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !state.ended) state.lastActionAt = Date.now();
+    if (document.hidden) {
+      state.hiddenAt = Date.now();
+      document.title = "এই যে ভাই! পালালি নাকি? 👀";
+      return;
+    }
+    document.title = "চাপ নিস না ভাই";
+    if (!state.ended) {
+      const awayFor = state.hiddenAt ? Date.now() - state.hiddenAt : 0;
+      state.lastActionAt = Date.now();
+      if (awayFor > 3500 && state.clicks > 0) {
+        say("ফিরে এলেন? বাটন কাউকে বলেনি। প্রায় কাউকেই না।", "whisper");
+        setAlibi("আমি পালাইনি—অন্য ট্যাবে জরুরি সভা ছিল।");
+        showToast("ট্যাব বদলালেও কৌতূহলের রেকর্ড বদলায় না। দুঃখিত।");
+      }
+    }
   });
   window.setInterval(registerHesitation, 1100);
 })();
