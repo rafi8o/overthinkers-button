@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="description" content="একটি বাটন, ছয় ধাপের মানসিক টানাপোড়েন, আর আপনার আত্মনিয়ন্ত্রণের হাস্যকর পরীক্ষা।">
+  <title>ওভারথিংকারের বাটন</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#খেলার-মাঠ" aria-label="ওভারথিংকারের বাটন—শুরুতে যান">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span><span></span>
+      </span>
+      <span>
+        <strong>ওভারথিংকারের বাটন</strong>
+        <small>অতি ভাবনা গবেষণাগার</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <span class="live-pill"><i aria-hidden="true"></i> পরীক্ষা চলছে</span>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="শব্দ বন্ধ করুন">
+        <span class="sound-icon" aria-hidden="true">♪</span>
+        <span id="soundText">শব্দ চালু</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="খেলার-মাঠ">
+    <section class="hero-copy" aria-labelledby="gameTitle">
+      <div class="eyebrow"><span>অতি গোপন পরীক্ষা</span><span class="eyebrow-line"></span></div>
+      <h1 id="gameTitle">একটা বাটন।<br><em>শূন্য</em> আত্মনিয়ন্ত্রণ।</h1>
+      <p id="introCopy">কাজ খুব সহজ—বাটনটায় চাপ দেবেন না।<br>মানে… পারবেন তো?</p>
+    </section>
+
+    <section class="game-shell" aria-label="ইন্টার‌্যাক্টিভ বাটন খেলা">
+      <div class="dashboard-row">
+        <div class="chapter-card" id="chapterCard">
+          <div class="chapter-number" id="chapterNumber">০১</div>
+          <div>
+            <span>বর্তমান অধ্যায়</span>
+            <strong id="chapterName">উল্টো মনস্তত্ত্ব</strong>
+          </div>
+        </div>
+
+        <div class="mini-stats" aria-label="খেলার লাইভ হিসাব">
+          <div><span id="clickCount">০</span><small>চাপ</small></div>
+          <div><span id="missCount">০</span><small>মিস</small></div>
+          <div><span id="thinkCount">০</span><small>দীর্ঘশ্বাস</small></div>
+        </div>
+      </div>
+
+      <div class="playfield" id="playfield">
+        <div class="field-grid" aria-hidden="true"></div>
+        <span class="corner-label corner-top">আত্মনিয়ন্ত্রণ অঞ্চল</span>
+        <span class="corner-label corner-bottom">চোখ রাখা হচ্ছে*</span>
+        <span class="tiny-disclaimer">*আসলে হচ্ছে না, এত ভয় কেন?</span>
+
+        <div class="speech-zone" id="speechZone" aria-live="polite" aria-atomic="true">
+          <div class="speech-bubble" id="speechBubble">
+            নিষেধটা পড়ে হাত নিশপিশ করছে, তাই না?
+          </div>
+        </div>
+
+        <div class="scanner" id="scanner" aria-hidden="true">
+          <div class="scanner-head"><span>অতি বৈজ্ঞানিক স্ক্যান</span><b id="scanPercent">০%</b></div>
+          <div class="scanner-track"><i id="scanBar"></i></div>
+          <p id="scanText">আপনার ধৈর্যশক্তি মাইক্রোস্কোপ দিয়ে খোঁজা হচ্ছে…</p>
+        </div>
+
+        <div class="decoy-layer" id="decoyLayer" aria-hidden="true"></div>
+        <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+
+        <div class="button-home" id="buttonHome">
+          <button class="overthink-button" id="mainButton" type="button" aria-label="এই বাটনে চাপ দেবেন না">
+            <span class="button-shine" aria-hidden="true"></span>
+            <span class="button-face" aria-hidden="true">
+              <span class="brow brow-left"></span>
+              <span class="brow brow-right"></span>
+              <span class="eye eye-left"><i></i></span>
+              <span class="eye eye-right"><i></i></span>
+              <span class="mouth"></span>
+              <span class="sweat">💧</span>
+            </span>
+            <span class="button-label" id="buttonLabel">এই বাটনে চাপ দেবেন না</span>
+          </button>
+          <div class="button-shadow" aria-hidden="true"></div>
+        </div>
+
+        <div class="pointer-nudge" id="pointerNudge" aria-hidden="true">
+          <span>↖</span> আঙুলটা ওখানেই রাখুন
+        </div>
+      </div>
+
+      <div class="mood-card" id="moodCard">
+        <div class="mood-copy">
+          <span>বাটনের মেজাজ</span>
+          <strong id="moodLabel">শান্ত 😊</strong>
+        </div>
+        <div class="mood-track" aria-hidden="true">
+          <i class="active"></i><i></i><i></i><i></i>
+        </div>
+        <div class="mood-scale" aria-hidden="true"><span>শান্ত</span><span>পুরো পাগল</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="fake-alert" id="fakeAlert" role="status" aria-live="assertive">
+    <span class="alert-icon" id="alertIcon">!</span>
+    <div><small id="alertKicker">সতর্কতা</small><strong id="alertText">বাটনটির আত্মসম্মানে আঘাত লেগেছে!</strong></div>
+    <button id="alertClose" type="button" aria-label="সতর্কতা বন্ধ করুন">×</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">ওখানে কিছুই ছিল না। তবু চাপ দিলেন। বাহ।</div>
+
+  <div class="crack-overlay" id="crackOverlay" aria-hidden="true">
+    <svg viewBox="0 0 1000 700" preserveAspectRatio="none">
+      <g class="cracks">
+        <path d="M510 330 470 278 482 224 430 166 447 102 401 39"/>
+        <path d="M510 330 565 291 589 240 650 217 681 149 739 119"/>
+        <path d="M510 330 566 362 624 354 670 403 749 416 803 477"/>
+        <path d="M510 330 487 390 440 424 426 491 366 535 344 635"/>
+        <path d="M510 330 449 339 394 315 325 344 251 314 173 340"/>
+        <path d="M470 278 414 266 375 220"/><path d="M565 291 622 308 678 281"/>
+        <path d="M487 390 528 446 516 509"/><path d="M394 315 350 271 296 264"/>
+      </g>
+      <circle cx="510" cy="330" r="14"/>
+    </svg>
+  </div>
+
+  <section class="report-overlay" id="reportOverlay" aria-hidden="true" aria-labelledby="reportTitle">
+    <div class="report-backdrop"></div>
+    <article class="report-card" id="reportCard">
+      <div class="report-tape" aria-hidden="true"></div>
+      <header class="report-header">
+        <div>
+          <span class="report-stamp">অতি গোপন</span>
+          <p>আচরণ গবেষণা বিভাগ</p>
+        </div>
+        <span class="report-serial" id="reportSerial">নং ০০০</span>
+      </header>
+
+      <div class="report-title-wrap">
+        <span class="report-doodle" aria-hidden="true">☻</span>
+        <div>
+          <small>আপনার ব্যক্তিগত</small>
+          <h2 id="reportTitle">ওভারথিংকার রিপোর্ট</h2>
+        </div>
+      </div>
+
+      <div class="personality-block">
+        <span>আজকের বৈজ্ঞানিক উপাধি</span>
+        <h3 id="personalityTitle">নিষেধাজ্ঞা-চালিত কৌতূহলী প্রাণী</h3>
+        <p id="personalityRoast">“করবেন না” শুনে আপনি “একবার করে দেখি” বোঝেন। ভাষাবিজ্ঞানীরা হতাশ।</p>
+      </div>
+
+      <div class="report-bars">
+        <div class="report-row">
+          <div><span>কৌতূহল মাত্রা</span><b id="curiosityValue">৯১%</b></div>
+          <div class="report-track"><i id="curiosityBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>ধৈর্য শক্তি</span><b id="patienceValue">২৪%</b></div>
+          <div class="report-track"><i id="patienceBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>হুটহাট সিদ্ধান্ত</span><b id="impulseValue">৮৭%</b></div>
+          <div class="report-track"><i id="impulseBar"></i></div>
+        </div>
+        <div class="report-row">
+          <div><span>“আমি তো এমনিই” অজুহাত</span><b id="excuseValue">৭৬%</b></div>
+          <div class="report-track"><i id="excuseBar"></i></div>
+        </div>
+      </div>
+
+      <div class="report-evidence">
+        <span><b id="finalClicks">০</b> বার চাপ</span>
+        <span><b id="finalMisses">০</b> বার বাতাসে টোকা</span>
+        <span><b id="finalHesitations">০</b> বার গভীর ভাব</span>
+      </div>
+
+      <p class="report-verdict" id="reportVerdict">রায়: বাটন জিতেছে। আপনি অবশ্য বলবেন, “আমি ইচ্ছা করেই হেরেছি।”</p>
+
+      <div class="report-actions">
+        <button class="replay-button" id="replayButton" type="button">আবার খেলুন <span>(ভুল প্রমাণ করুন)</span></button>
+        <button class="copy-button" id="copyButton" type="button"><span aria-hidden="true">▣</span> সামারি কপি করুন</button>
+      </div>
+
+      <footer class="report-credit">
+        <span>এই মানসিক অত্যাচারের কারিগর</span>
+        <a href="https://tinyurl.com/aboutrafi" target="_blank" rel="noopener noreferrer">Rafiul Islam <b>পোর্টফোলিও দেখুন →</b></a>
+      </footer>
+    </article>
+  </section>
+
+  <footer class="site-footer">
+    <p>হাসতে হাসতে আত্মসম্মান হারালে কর্তৃপক্ষ দায়ী নয়।</p>
+    <p>তৈরি করেছেন <a href="https://tinyurl.com/aboutrafi" target="_blank" rel="noopener noreferrer">Rafiul Islam ↗</a></p>
+  </footer>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
